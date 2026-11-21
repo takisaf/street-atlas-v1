@@ -57,6 +57,10 @@ button, input { font: inherit; color: inherit; }
 .mapboxgl-popup-content { font-family: var(--font), sans-serif; padding: 12px 14px; border-radius: 10px; max-width: 280px; color: #17191b; }
 .mapboxgl-popup-content h3 { margin: 2px 0 4px; font-size: 17px; line-height: 1.2; }
 .mapboxgl-popup-content p { margin: 4px 0 8px; font-size: 14px; }
+.pick { list-style: none; margin: 6px 0 0; padding: 0; max-height: 240px; overflow: auto; }
+.pick a { display: flex; align-items: center; gap: 8px; padding: 8px 0; min-height: 40px; border-top: 1px solid #e3e5e8; text-decoration: none; font-weight: 600; font-size: 14px; }
+.pick i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.pick span { margin-left: auto; padding-left: 8px; font-weight: 400; font-size: 12px; color: #5d646b; white-space: nowrap; }
 .open { display: inline-block; font-weight: 800; text-decoration: none; border-bottom: 3px solid var(--sign); }
 
 /* street page */

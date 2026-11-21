@@ -85,24 +85,49 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
             "circle-stroke-width": ["case", ["==", ["get", "hollow"], 1], 3, 2],
           },
         });
-        m.on("click", "clusters", async (e) => {
+        // Invisible, larger target over every pin so small pins are easy to tap.
+        m.addLayer({
+          id: "pins-hit", type: "circle", source: "places", filter: ["!", ["has", "point_count"]],
+          paint: { "circle-radius": 18, "circle-opacity": 0, "circle-stroke-width": 0 },
+        });
+
+        const one = (p: Record<string, string>) =>
+          `<div class="meta">${esc(p.city)}, ${esc(p.country)}</div><h3>${esc(p.place)}</h3><p>${esc(p.result)}</p><a class="open" href="/street/${encodeURIComponent(p.id)}">Open street page →</a>`;
+        const many = (ps: Record<string, string>[]) =>
+          `<div class="meta">${ps.length} streets here</div><ul class="pick">${ps
+            .map((p) => `<li><a href="/street/${encodeURIComponent(p.id)}"><i style="background:${esc(p.color)}"></i>${esc(p.place)}<span>${esc(p.city)}</span></a></li>`)
+            .join("")}</ul>`;
+        const show = (at: [number, number], ps: Record<string, string>[]) => {
+          const uniq = [...new Map(ps.map((p) => [p.id, p])).values()];
+          if (uniq.length) popup.current!.setLngLat(at).setHTML(uniq.length === 1 ? one(uniq[0]) : many(uniq)).addTo(m);
+        };
+
+        // Clusters zoom in; once zooming can't split them (same spot, or already close in), list every street instead.
+        m.on("click", "clusters", (e) => {
           const f = e.features?.[0] as unknown as Hit | undefined;
           if (!f) return;
+          const at = f.geometry.coordinates as [number, number];
           const src = m.getSource("places") as GeoJSONSource;
           src.getClusterExpansionZoom(f.properties.cluster_id, (err, zoom) => {
-            if (!err && zoom != null) m.easeTo({ center: f.geometry.coordinates as [number, number], zoom });
+            if (!err && zoom != null && zoom <= 10 && m.getZoom() < 9) {
+              m.easeTo({ center: at, zoom });
+              return;
+            }
+            src.getClusterLeaves(f.properties.cluster_id, 50, 0, (err2, leaves) => {
+              if (!err2 && leaves) show(at, leaves.map((l) => l.properties as Record<string, string>));
+            });
           });
         });
-        m.on("click", "pins", (e) => {
-          const f = e.features?.[0] as unknown as Hit | undefined;
-          if (!f) return;
-          const p = f.properties as Record<string, string>;
-          popup.current!
-            .setLngLat(f.geometry.coordinates as [number, number])
-            .setHTML(`<div class="meta">${esc(p.city)}, ${esc(p.country)}</div><h3>${esc(p.place)}</h3><p>${esc(p.result)}</p><a class="open" href="/street/${encodeURIComponent(p.id)}">Open street page →</a>`)
-            .addTo(m);
+
+        // Pins: pick up every pin under the finger, so overlapping streets are all reachable.
+        m.on("click", "pins-hit", (e) => {
+          const { x, y } = e.point;
+          const hits = m.queryRenderedFeatures([[x - 14, y - 14], [x + 14, y + 14]], { layers: ["pins-hit"] });
+          if (!hits.length) return;
+          const first = hits[0] as unknown as Hit;
+          show(first.geometry.coordinates as [number, number], hits.map((h) => h.properties as Record<string, string>));
         });
-        for (const l of ["clusters", "pins"]) {
+        for (const l of ["clusters", "pins-hit"]) {
           m.on("mouseenter", l, () => (m.getCanvas().style.cursor = "pointer"));
           m.on("mouseleave", l, () => (m.getCanvas().style.cursor = ""));
         }
