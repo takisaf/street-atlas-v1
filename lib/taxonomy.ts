@@ -9,11 +9,12 @@ export const LENSES: Lenses = {
     label: "Layer",
     keys: {
       school: { label: "School streets", color: "#e8590c" },
-      calming: { label: "Calming and crossings", color: "#d9a400" },
-      curb: { label: "Curb, loading and parking", color: "#2b7de9" },
-      plaza: { label: "Parklets and plazas", color: "#2f9e44" },
-      superblock: { label: "Superblocks and filters", color: "#9c36b5" },
+      calming: { label: "Traffic calming", color: "#d9a400" },
+      parklet: { label: "Parklets", color: "#2f9e44" },
+      superblock: { label: "Superblocks", color: "#9c36b5" },
       furniture: { label: "Street furniture", color: "#8d5a3b" },
+      curb: { label: "Curb design", color: "#2b7de9" },
+      placemaking: { label: "Placemaking", color: "#d6336c" },
     },
   },
   evidence: {

@@ -61,7 +61,7 @@ function publish() { SpreadsheetApp.getUi().alert(UrlFetchApp.fetch(SITE + '/api
 | id | Street Scout | Lowercase slug, e.g. `bologna-trento-trieste`. Same id = same place. |
 | place, city, country, scope | Street Scout | `city` may carry a borough: `London (Hackney)` |
 | lat, lon | Street Scout | Approximate; correct them before approving |
-| layer | Street Scout | school · calming · curb · plaza · superblock · furniture |
+| layer | Street Scout | school · calming · parklet · superblock · furniture · curb · placemaking |
 | status | Street Scout | pilot · permanent · program · proposed · contested · reversed |
 | evidence | Street Scout | measured · survey · outputs · none |
 | type, serves, result, source_url, date_found | Street Scout | One record |

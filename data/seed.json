@@ -1,58 +1,1192 @@
 [
-{"id":"paris-rues-aux-ecoles","place":"Rues aux écoles","city":"Paris","country":"France","lat":48.8566,"lon":2.3522,"scope":"Citywide","family":"school","status":"program","evidence":"measured","records":[{"date":"2026-11-16","type":"School streets","serves":"Child, caregiver","result":"More than 300 school streets; nitrogen dioxide outside schools down about 30% on average","link":"https://www.paris.fr/pages/57-nouvelles-rues-aux-ecoles-dans-paris-8197"}]},
-{"id":"hoboken-daylighting","place":"Daylighting and Vision Zero","city":"Hoboken","country":"USA","lat":40.7440,"lon":-74.0324,"scope":"Citywide","family":"calming","status":"program","evidence":"measured","records":[{"date":"2026-11-16","type":"Corners and crossings","serves":"Child, older adult","result":"Nine years without a traffic death; 25 feet kept clear of parked cars at intersections","link":"https://www.planetizen.com/news/2026/06/137774-hobokens-20-vision-zero-fix"}]},
-{"id":"hoboken-washington-street","place":"Washington Street","city":"Hoboken","country":"USA","lat":40.7400,"lon":-74.0300,"scope":"Street","family":"curb","status":"reversed","evidence":"measured","records":[{"date":"2026-11-17","type":"Camera enforcement","serves":"Courier, cyclist","result":"CLEAR camera pilot: loading-zone violations down 66%, bike-lane blocking down 59%, then frozen by council after three months","link":"https://nyc.streetsblog.org/2026/01/20/hobokens-short-lived-camera-enforcement-program-got-drivers-out-of-bike-and-bus-lanes"}]},
-{"id":"dc-curbflow","place":"curbFlow loading zone pilot","city":"Washington DC","country":"USA","lat":38.9072,"lon":-77.0369,"scope":"Nine locations","family":"curb","status":"pilot","evidence":"measured","records":[{"date":"2026-11-16","type":"Loading and curb","serves":"Courier, shopkeeper","result":"Double parking down 64% in a three-month pilot at nine locations (pilot data, partly vendor-reported)","link":"https://www.itskrs.its.dot.gov/node/209178"}]},
-{"id":"pittsburgh-smart-loading","place":"Smart Loading Zones","city":"Pittsburgh","country":"USA","lat":40.4406,"lon":-79.9959,"scope":"Pilot zones","family":"curb","status":"pilot","evidence":"measured","records":[{"date":"2026-11-16","type":"Loading and curb","serves":"Courier, shopkeeper","result":"Double parking down 40% (pilot data, partly vendor-reported)","link":"https://www.cmu.edu/metro21/news/news-articles/news-articles-2023/images/pittsburgh-case-study---stage-1---final-1-002.pdf"}]},
-{"id":"milan-piazze-aperte","place":"Piazze Aperte","city":"Milan","country":"Italy","lat":45.4642,"lon":9.1900,"scope":"Citywide","family":"plaza","status":"program","evidence":"outputs","records":[{"date":"2026-11-16","type":"Pocket plazas","serves":"Older adult, teenager, cafe owner","result":"42 interventions from 2018 to 2023 with 450 benches; a few weeks to program, a few days to build","link":"https://www.comune.milano.it/en/aree-tematiche/quartieri/piano-quartieri/piazze-aperte"}]},
-{"id":"sf-quick-build","place":"Quick-Build Program","city":"San Francisco","country":"USA","lat":37.7749,"lon":-122.4194,"scope":"Citywide","family":"calming","status":"program","evidence":"outputs","records":[{"date":"2026-11-16","type":"Quick-build process","serves":"All street users","result":"Built in weeks or months, at as little as a tenth of the time and cost of traditional projects; reviewed within 24 months","link":"https://www.sfmta.com/quickbuild"}]},
-{"id":"barcelona-sant-antoni","place":"Superilla Sant Antoni and Consell de Cent","city":"Barcelona","country":"Spain","lat":41.3830,"lon":2.1600,"scope":"Neighbourhood","family":"superblock","status":"permanent","evidence":"measured","records":[{"date":"2026-11-16","type":"Superblocks","serves":"Residents, shopkeeper","result":"Sant Antoni shopping area visitors up 16% in the opening year; maintenance on Consell de Cent up to ten times an ordinary street per block","link":"https://barcelona.cat/pla-superilla-barcelona/en/superblocks-green-hubs-ans-squares"}]},
-{"id":"vancouver-parklets","place":"Parklet pilot","city":"Vancouver","country":"Canada","lat":49.2827,"lon":-123.1207,"scope":"Citywide","family":"plaza","status":"pilot","evidence":"measured","records":[{"date":"2026-11-16","type":"Parklets","serves":"Cafe owner, pedestrians","result":"72% of businesses saw no sales change, 13.6% a gain, 3% a loss","link":"https://vancouver.ca/files/cov/monitoring-summary-report.pdf"}]},
-{"id":"vancouver-school-streets","place":"School Streets","city":"Vancouver","country":"Canada","lat":49.2500,"lon":-123.1000,"scope":"Citywide","family":"school","status":"program","evidence":"survey","records":[{"date":"2026-11-21","type":"School streets","serves":"Child, caregiver","result":"2026 report: 93% of students felt safer; support up 21% after people experienced it (surveys, low response)","link":"https://vancouver.ca/files/cov/school-streets-report-2026.pdf"}]},
-{"id":"philly-university-city","place":"University City parklets","city":"Philadelphia","country":"USA","lat":39.9522,"lon":-75.1932,"scope":"District","family":"plaza","status":"pilot","evidence":"measured","records":[{"date":"2026-11-16","type":"Parklets","serves":"Cafe owner, pedestrians","result":"Sales up 20% on average at host businesses (one to two weeks of data, few businesses)","link":"https://issuu.com/universitycity/docs/the_case_for_parklets_2015"}]},
-{"id":"philly-loading-zones","place":"Camera-enforced paid loading zones","city":"Philadelphia","country":"USA","lat":39.9526,"lon":-75.1652,"scope":"52 blocks","family":"curb","status":"permanent","evidence":"measured","records":[{"date":"2026-11-16","type":"Loading and curb","serves":"Courier, shopkeeper","result":"Grew from 22 to 52 blocks; 10 cents a minute, $51 fine; traffic-flow gain is the authority's own claim","link":"https://www.phillyvoice.com/ppa-loading-zones-curbpass-app-how-to-pay-violations-parking/"},{"date":"2026-11-17","type":"Loading and curb","serves":"Courier, shopkeeper","result":"15 months on: freight use of the bays up 97% (authority's figure)","link":"https://usa.streetsblog.org/2026/08/24/philadelphia-figured-out-to-stop-double-parking-will-other-cities-follow-suit"}]},
-{"id":"nyc-pearl-street","place":"Pearl Street plaza, Dumbo","city":"New York","country":"USA","lat":40.7033,"lon":-73.9873,"scope":"Street","family":"plaza","status":"permanent","evidence":"measured","records":[{"date":"2026-11-16","type":"Pocket plazas","serves":"Shopkeeper, pedestrians","result":"Curb-lane plaza: sales up 14% on the block and 77% more people sitting (city's own study, Measuring the Street)","link":"https://www.cbsnews.com/newyork/news/city-sponsored-study-touts-benefits-of-pedestrian-plazas-bike-lanes/"}]},
-{"id":"nyc-hudson-square","place":"Gated school street, Hudson Square","city":"New York","country":"USA","lat":40.7262,"lon":-74.0076,"scope":"Street","family":"school","status":"permanent","evidence":"none","records":[{"date":"2026-11-16","type":"School streets","serves":"Child, caregiver","result":"First permanently gated school street in the city; programme at 77 locations; result not stated","link":"https://www.6sqft.com/nyc-unveils-first-permanently-gated-school-street-in-hudson-square/?p=248981"}]},
-{"id":"montreal-plateau-school","place":"Active School Streets, Plateau","city":"Montréal","country":"Canada","lat":45.5225,"lon":-73.5830,"scope":"National initiative","family":"school","status":"pilot","evidence":"outputs","records":[{"date":"2026-11-16","type":"School streets","serves":"Child, caregiver","result":"11 school streets in four provinces in 2025/26 (Montréal, Vancouver, Mississauga, Markham); Plateau pilot becoming permanent","link":"https://greencommunitiescanada.org/?p=17038"},{"date":"2026-11-16","type":"School streets (guide)","serves":"Child, caregiver","result":"Centre d'écologie urbaine guide sets out three permanent models: calming without closure, timed closure, full pedestrianisation","link":"https://kollectif.net/app/uploads/2026/03/Centre-decologie-urbaine_Guide-rues-ecoles-permanentes_2026_Web_VF.pdf"}]},
-{"id":"seattle-loading","place":"Commercial Loading Modernization, stage two","city":"Seattle","country":"USA","lat":47.6062,"lon":-122.3321,"scope":"Citywide","family":"curb","status":"pilot","evidence":"none","records":[{"date":"2026-11-16","type":"Loading and curb","serves":"Courier, shopkeeper","result":"Stage two started in November 2026; result not stated","link":"https://seattle.gov/transportation/projects-and-programs/programs/parking-program/commercial-loading-modernization-project---stage-two"}]},
-{"id":"seattle-pike-place","place":"Pike Place","city":"Seattle","country":"USA","lat":47.6097,"lon":-122.3422,"scope":"Street","family":"plaza","status":"pilot","evidence":"measured","records":[{"date":"2026-11-20","type":"Timed pedestrianisation","serves":"Shopkeeper, pedestrians","result":"Vehicle restriction 10am to 4pm, loading and ADA exempt: tenant sales up 6.5%, restaurants up 10.2%","link":"https://www.theurbanist.org/pike-place-market-pedestrianization-pilot-boosts-sales-and-visits/"}]},
-{"id":"brussels-rhetorique","place":"Rue de la Rhétorique","city":"Saint-Gilles, Brussels","country":"Belgium","lat":50.8335,"lon":4.3460,"scope":"Street","family":"school","status":"reversed","evidence":"survey","records":[{"date":"2026-11-16","type":"School streets (refusal)","serves":"Child, caregiver","result":"Mayor ruled out full pedestrianisation although 69.5% of surveyed parents backed it","link":"https://www.dhnet.be/regions/bruxelles/bruxelles-mobilite/2026/06/08/malgre-le-soutien-des-parents-deleves-la-pietonnisation-de-la-rue-de-la-rhetorique-a-saint-gilles-est-ecartee-E74PJMKBMZCYVI6AOJ3YM4V6JM/"}]},
-{"id":"madison-school-street","place":"School Street pilot","city":"Madison","country":"USA","lat":43.0731,"lon":-89.4012,"scope":"Street","family":"school","status":"pilot","evidence":"measured","records":[{"date":"2026-11-16","type":"School streets (evaluation)","serves":"Child, caregiver","result":"Three-week pilot; barriers staffed twice a day; average speeds about 16 to 19 mph before and during (weak evidence)","link":"https://www.cityofmadison.com/traffic-engineering/documents/SS4A%20Final%20Report%20-%20School%20Street_FINAL_2026.09.pdf"}]},
-{"id":"valencia-la-petxina","place":"Superilla La Petxina","city":"València","country":"Spain","lat":39.4745,"lon":-0.3900,"scope":"Neighbourhood","family":"superblock","status":"permanent","evidence":"measured","records":[{"date":"2026-11-16","type":"Superblocks (tactical)","serves":"Child, older adult, cafe owner","result":"Built in three months; car space 7,307 to 2,646 m²; pedestrian space 4,623 to 8,593 m²; NO₂ at the central crossing 28.9 to 22.2 µg/m³; but residents calling the area healthy fell from 48% to 27% (before-and-after, no control)","link":"https://www.valencia.es/cas/urbanismo/proyectos-urbanos/-/content/superilla-la-petxina"}]},
-{"id":"valencia-loading-cameras","place":"Loading zone cameras","city":"València","country":"Spain","lat":39.4699,"lon":-0.3763,"scope":"25 zones","family":"curb","status":"pilot","evidence":"none","records":[{"date":"2026-11-17","type":"Curb monitoring","serves":"Courier, shopkeeper","result":"Computer-vision cameras on 25 loading zones for €71,692.50; result not stated","link":"https://www.elperiodic.com/valencia/ayuntamiento-valencia-monitoriza-zonas-carga-descarga-ciudad-mediante-camaras-vision-artificial_1043528"}]},
-{"id":"valencia-school-gates","place":"School gates, Sant Antoni and Jaume Roig","city":"València","country":"Spain","lat":39.4790,"lon":-0.3590,"scope":"Two schools","family":"school","status":"permanent","evidence":"none","records":[{"date":"2026-11-18","type":"School streets","serves":"Child, caregiver","result":"Waiting areas of 37 and 121 m² plus a school-hours Kiss & Go bay; result not stated","link":"https://www.valencia.es/es/-/recuperaci%C3%B3n-del-espacio-peatonal-en-centros-educativos-de-sant-antoni-y-jaume-roig"}]},
-{"id":"greenwich-nms","place":"West and East Greenwich scheme","city":"London (Greenwich)","country":"UK","lat":51.4810,"lon":-0.0050,"scope":"Neighbourhood","family":"superblock","status":"permanent","evidence":"measured","records":[{"date":"2026-11-16","type":"Superblocks (timed camera filters)","serves":"Residents, child, older adult","result":"Traffic in filter hours down up to 52% (East) and 66% (West); up 21% to 32% on West boundary roads; recommended for permanence Feb 2026 (no control; a new river tunnel muddies figures)","link":"https://www.royalgreenwich.gov.uk/sites/default/files/2026-03/west-east-greenwich-monitoring-report-202603-FINAL.pdf"}]},
-{"id":"hackney-ufton-road","place":"Ufton Road filter","city":"London (Hackney)","country":"UK","lat":51.5390,"lon":-0.0830,"scope":"Street","family":"superblock","status":"permanent","evidence":"measured","records":[{"date":"2026-11-16","type":"Superblocks (single filter)","serves":"Residents, child","result":"Planter filter trialled June 2020, made permanent; Southgate Grove daily traffic 1,071 to 434 (down 59%), down on two boundary roads too","link":"https://hackney.gov.uk/ufton-road-ltn"}]},
-{"id":"ealing-pitshanger","place":"Pitshanger Lane","city":"London (Ealing)","country":"UK","lat":51.5250,"lon":-0.3160,"scope":"Street","family":"curb","status":"contested","evidence":"survey","records":[{"date":"2026-11-16","type":"Short-term parking (contested)","serves":"Shopkeeper, short-stay customer","result":"Registration now required for the free 30 minutes; 10,300 sessions Oct 2025 to Apr 2026; traders report customers down about 10%; 2,537-signature petition against","link":"https://www.ealing.news/?p=27336"}]},
-{"id":"haringey-westbury","place":"Westbury Avenue","city":"London (Haringey)","country":"UK","lat":51.5960,"lon":-0.0990,"scope":"Street","family":"calming","status":"proposed","evidence":"none","records":[{"date":"2026-11-21","type":"Traffic calming","serves":"All pedestrians","result":"Raised zebra and speed hump proposed after 43-47% of drivers exceeded 20 mph; about £87k; not yet built","link":"https://www.minutes.haringey.gov.uk/documents/s158744/Report - Proposed speed reduction measures on Westbury Avenue N22.pdf"}]},
-{"id":"waltham-forest-parklets","place":"Parklet programme","city":"London (Waltham Forest)","country":"UK","lat":51.5886,"lon":-0.0118,"scope":"Borough","family":"plaza","status":"program","evidence":"none","records":[{"date":"2026-11-21","type":"Parklets","serves":"Shopkeeper, residents","result":"Two tracks: council-built for businesses, resident-built community parklets; result not stated","link":"https://www.walthamforest.gov.uk/libraries-arts-parks-and-leisure/parks-and-open-spaces/parklets"}]},
-{"id":"berlin-pankow-kiezblocks","place":"Winsviertel and Bötzowkiez","city":"Berlin (Pankow)","country":"Germany","lat":52.5320,"lon":13.4280,"scope":"Neighbourhood","family":"superblock","status":"proposed","evidence":"none","records":[{"date":"2026-11-16","type":"Superblocks (business baseline)","serves":"Shopkeeper, courier","result":"Baseline only: 87 businesses surveyed; about a fifth of customers come by car (businesses' estimate); about three quarters have no loading zone; repeat survey planned","link":"https://www.berlin.de/ba-pankow/aktuelles/pressemitteilungen/2026/pressemitteilung.1679995.php"}]},
-{"id":"berlin-klimakieze","place":"Klimakieze resident survey","city":"Berlin","country":"Germany","lat":52.4900,"lon":13.3900,"scope":"Four neighbourhoods","family":"superblock","status":"proposed","evidence":"survey","records":[{"date":"2026-11-16","type":"Superblocks (evidence)","serves":"Residents","result":"Support for 13 calming measures ranged 61% to 88% among 1,480 randomly sampled residents (peer-reviewed; attitudes, not outcomes)","link":"https://www.rifs-potsdam.de/en/news/broad-support-reducing-through-traffic-berlin-neighbourhoods"}]},
-{"id":"portland-hawthorne","place":"Heart of Hawthorne plaza","city":"Portland","country":"USA","lat":45.5121,"lon":-122.6260,"scope":"Street","family":"plaza","status":"pilot","evidence":"survey","records":[{"date":"2026-11-16","type":"Pocket plazas","serves":"Older adult, caregiver, shopkeeper","result":"Five-month pilot; loading and accessible space moved to the corners; 87% of 960 respondents want it permanent; no traffic complaints; no sales data","link":"https://www.portland.gov/transportation/planning/plazas/documents/heart-hawthorne-2025-evaluation-report/download"}]},
-{"id":"minneapolis-nicollet","place":"Nicollet Avenue, Eat Street","city":"Minneapolis","country":"USA","lat":44.9600,"lon":-93.2780,"scope":"Street","family":"curb","status":"pilot","evidence":"measured","records":[{"date":"2026-11-17","type":"Curb data pilot","serves":"Courier, shopkeeper","result":"52 solar cameras and a digital curb inventory; about 331 double-parking sessions a day measured; targets not met","link":"https://www.transportation.gov/sites/dot.gov/files/2026-10/Minneapolis%20FIR%20Open%20Data%20Approach%20to%20Curbside%20Management%20508%20compliant.pdf"}]},
-{"id":"madrid-dum360","place":"DUM 360 loading bays","city":"Madrid","country":"Spain","lat":40.4168,"lon":-3.7038,"scope":"Citywide","family":"curb","status":"program","evidence":"outputs","records":[{"date":"2026-11-17","type":"Loading and curb","serves":"Courier, shopkeeper","result":"App-ticketed bays with a 45-minute limit; 486 bays with in-ground sensors; 76,035 registered professionals","link":"https://diario.madrid.es/blog/notas-de-prensa/la-plazas-de-carga-y-descarga-sensorizadas-por-el-ayuntamiento-dentro-de-la-estrategia-dum-360-muestran-una-ocupacion-superior-al-60/"}]},
-{"id":"madrid-street-furniture","place":"Street furniture accessibility programme","city":"Madrid","country":"Spain","lat":40.4250,"lon":-3.6950,"scope":"Citywide","family":"furniture","status":"program","evidence":"outputs","records":[{"date":"2026-11-21","type":"Street furniture","serves":"Older adult, wheelchair user","result":"About 395,000 items audited, target 90% compliant by 2027, €7.4M","link":"https://www.timeout.es/madrid/es/noticias/asi-van-a-ser-los-nuevos-bancos-de-madrid-mas-colores-y-mejoras-en-la-accesibilidad-y-sostenibilidad-020726"}]},
-{"id":"swindon-commercial-road","place":"Commercial Road","city":"Swindon","country":"UK","lat":51.5590,"lon":-1.7880,"scope":"Street","family":"curb","status":"pilot","evidence":"none","records":[{"date":"2026-11-17","type":"Short-term parking","serves":"Shopkeeper, short-stay customer","result":"Traffic lane converted to 35-plus free 20-minute bays on an 18-month experimental order; result not stated","link":"https://www.swindon24.co.uk/news/free-20-minute-parking-introduced-on-commercial-road-while-price-rises/"}]},
-{"id":"munich-delivery-zones","place":"Smart delivery zones","city":"Munich","country":"Germany","lat":48.1351,"lon":11.5820,"scope":"21 zones","family":"curb","status":"pilot","evidence":"none","records":[{"date":"2026-11-17","type":"Loading and curb","serves":"Courier","result":"21 sensor-equipped delivery zones with live availability in the mo2B app; result not stated","link":"https://civitas.eu/news/munich-launches-smart-delivery-zones-to-improve-urban-logistics-and-reduce-traffic"}]},
-{"id":"wellington-freyberg","place":"Freyberg Street","city":"Wellington","country":"New Zealand","lat":-41.3270,"lon":174.7930,"scope":"Street","family":"school","status":"permanent","evidence":"measured","records":[{"date":"2026-11-18","type":"School streets","serves":"Child, caregiver","result":"School closure made permanent Aug 2026: traffic down 66%, speeds down 25%, Queens Drive traffic up 21%","link":"https://www.transportprojects.org.nz/current/freyberg-street"}]},
-{"id":"auckland-marlborough","place":"Marlborough Primary school street","city":"Auckland","country":"New Zealand","lat":-36.7790,"lon":174.7220,"scope":"Street","family":"school","status":"pilot","evidence":"survey","records":[{"date":"2026-11-18","type":"School streets (timed)","serves":"Child, caregiver","result":"Timed cone closure: 82% of parents say safety improved, 53% of residents back continuing","link":"https://at.govt.nz/media/a5ff2gla/marlborough-primary-school-street-evaluation.pdf"}]},
-{"id":"vitoria-nicaragua","place":"Calle Nicaragua","city":"Vitoria-Gasteiz","country":"Spain","lat":42.8550,"lon":-2.6900,"scope":"Street","family":"school","status":"permanent","evidence":"outputs","records":[{"date":"2026-11-18","type":"School streets","serves":"Child, caregiver","result":"Pedestrianised at Luis Elejalde school: benches, trees, play, ramps; about €230,000, three months","link":"https://www.gasteizhoy.com/peatonal-calle-nicaragua-luis-elejalde/"}]},
-{"id":"fortaleza-antonio-pereira","place":"Rua Antônio Pereira","city":"Fortaleza","country":"Brazil","lat":-3.7950,"lon":-38.5650,"scope":"Street","family":"school","status":"permanent","evidence":"survey","records":[{"date":"2026-11-18","type":"School streets","serves":"Child, caregiver","result":"Caminhos da Escola: 1,900 m² reclaimed, 22 seats; over 90% of children surveyed feel safer","link":"https://globaldesigningcities.org/update/caminhos-da-escola-how-streets-for-kids-transformed-school-streets-in-fortalezas-planalto-ayrton-senna-neighborhood/"}]},
-{"id":"dortmund-school-streets","place":"School streets pilot","city":"Dortmund","country":"Germany","lat":51.5136,"lon":7.4653,"scope":"Three schools","family":"school","status":"pilot","evidence":"survey","records":[{"date":"2026-11-18","type":"School streets","serves":"Child, caregiver","result":"Qualitative evaluation, no figures; aim to keep permanently","link":"https://www.dortmund.de/newsroom/presse-mitteilungen/schulstrassen-zeigen-wirkung-schulweg-wird-sicherer-selbststaendigkeit-der-kinder-waechst-2.html"}]},
-{"id":"helsinki-school-street","place":"School street trial","city":"Helsinki","country":"Finland","lat":60.1699,"lon":24.9384,"scope":"Pilot sites","family":"school","status":"proposed","evidence":"none","records":[{"date":"2026-11-18","type":"School streets (no closure)","serves":"Child, caregiver","result":"Raised junctions, plantings, lighting; trials from Aug 2027; no results yet","link":"https://www.hel.fi/en/urban-environment-and-traffic/urban-planning-and-construction/plans-and-building-projects/school-street-trial-a-safer-and-more-pleasant-journey-to-school"}]},
-{"id":"austin-left-turn","place":"Left-turn calming, 16 intersections","city":"Austin","country":"USA","lat":30.2672,"lon":-97.7431,"scope":"16 intersections","family":"calming","status":"program","evidence":"measured","records":[{"date":"2026-11-19","type":"Corners and crossings","serves":"All pedestrians","result":"Pedestrian left-turn crashes down 46%, injury crashes down 56% vs five-year average; crash costs $3.7M to $0.7M a year","link":"https://communityimpact.com/north-central-austin/transportation/austin-sees-46-drop-in-pedestrian-crashes-after-left-turn-safety-pilot/"}]},
-{"id":"strasbourg-benches","place":"Bench trial","city":"Strasbourg","country":"France","lat":48.5734,"lon":7.7521,"scope":"Citywide","family":"furniture","status":"pilot","evidence":"survey","records":[{"date":"2026-11-19","type":"Street furniture","serves":"Older adult","result":"Several models placed on the street for residents to test; 84% positive for the reduced-mobility bench","link":"https://participer.strasbourg.eu/documents/d/participer/bilan-plan-bancs-2026"}]},
-{"id":"laval-plan-bancs","place":"Plan Bancs","city":"Laval","country":"France","lat":48.0707,"lon":-0.7734,"scope":"Citywide","family":"furniture","status":"program","evidence":"outputs","records":[{"date":"2026-11-19","type":"Street furniture","serves":"Older adult","result":"40 new benches in 2025, sites chosen by resident consultation, €39,829 age-friendly grant","link":"https://www.laval.fr/fileadmin/documents/Presse/2025/16_12_2025_CP_LAVAL_-_Plan_Bancs_2025.pdf"}]},
-{"id":"chicago-ukrainian-village","place":"Bus-stop benches, Ukrainian Village","city":"Chicago","country":"USA","lat":41.8990,"lon":-87.6820,"scope":"Bus stops","family":"furniture","status":"permanent","evidence":"none","records":[{"date":"2026-11-19","type":"Street furniture","serves":"Older adult, bus rider","result":"Residents' DIY benches replaced by city ADA benches within weeks; result not stated","link":"https://chicago.suntimes.com/news/2026/10/06/ukrainian-village-ada-seating-accessibility"}]},
-{"id":"bologna-trento-trieste","place":"Piazza Trento e Trieste","city":"Bologna","country":"Italy","lat":44.4860,"lon":11.3550,"scope":"Square","family":"calming","status":"permanent","evidence":"outputs","records":[{"date":"2026-11-19","type":"Kerb extensions","serves":"All pedestrians","result":"Kerb extensions, raised crossings, lighting, parking count unchanged; about €220,000, about three months; result not stated","link":"https://www.comune.bologna.it/novita/comunicati-stampa/sites/default/files/2026-05/2026_PIAZZA%20TRENTO%20E%20TRIESTE_PIEGHEVOLE%20A5_WEB.pdf"}]},
-{"id":"adelaide-melbourne-street","place":"Melbourne Street","city":"Adelaide","country":"Australia","lat":-34.9100,"lon":138.6050,"scope":"Street","family":"calming","status":"permanent","evidence":"outputs","records":[{"date":"2026-11-19","type":"Wombat crossings","serves":"All pedestrians","result":"Two raised wombat crossings plus 40 km/h on a main street; $600,000 road safety funding; result not stated","link":"https://www.cityofadelaide.com.au/development-infrastructure/infrastructure/infrastructure-projects/wombat-crossings/"}]},
-{"id":"milwaukee-calming","place":"Citywide traffic calming","city":"Milwaukee","country":"USA","lat":43.0389,"lon":-87.9065,"scope":"Citywide","family":"calming","status":"program","evidence":"measured","records":[{"date":"2026-11-20","type":"Traffic calming","serves":"All street users","result":"Raised crossings, humps, bump-outs, road diets: speeding down 27% on 2024 projects; crashes down 15% on 2023 projects","link":"https://urbanmilwaukee.com/2025/09/26/new-speed-data-shows-dramatic-impact-of-milwaukees-traffic-calming-efforts/"}]},
-{"id":"peterborough-calming","place":"Neighbourhood calming pilots","city":"Peterborough","country":"Canada","lat":44.3091,"lon":-78.3197,"scope":"Three pilots","family":"calming","status":"reversed","evidence":"measured","records":[{"date":"2026-11-20","type":"Traffic calming","serves":"Residents, child","result":"Pilots cut speeds (e.g. 54 to 41 km/h) but council dropped the program and refused to make three pilots permanent","link":"https://peterboroughcurrents.ca/news/peterborough-moves-away-from-traffic-calming/"}]},
-{"id":"ottawa-bank-street","place":"Street Seats off Bank Street","city":"Ottawa","country":"Canada","lat":45.4110,"lon":-75.6950,"scope":"Three side streets","family":"plaza","status":"pilot","evidence":"measured","records":[{"date":"2026-11-20","type":"Pocket plazas","serves":"Pedestrians, shopkeeper","result":"One season: 3.5x more people lingering, 66% visited nearby businesses more","link":"https://happycities.com/blog/ottawa-public-life-study-2025"}]},
-{"id":"cdmx-parklets","place":"Parklets pilot","city":"Mexico City","country":"Mexico","lat":19.4326,"lon":-99.1332,"scope":"Citywide","family":"plaza","status":"pilot","evidence":"survey","records":[{"date":"2026-11-20","type":"Parklets","serves":"Pedestrians, cafe owner","result":"300 on-site users surveyed: 71% agree to give up street parking for parklets","link":"https://semovi.cdmx.gob.mx/storage/app/media/Parklets%20resultados.pdf"}]},
-{"id":"bogota-paid-parking","place":"Paid on-street parking zones","city":"Bogotá","country":"Colombia","lat":4.6700,"lon":-74.0500,"scope":"13 districts","family":"curb","status":"program","evidence":"outputs","records":[{"date":"2026-11-20","type":"Short-term parking","serves":"Pedestrians, short-stay customer","result":"9,000+ spaces in 13 districts; 73 km of public space claimed recovered","link":"https://bogota.gov.co/mi-ciudad/movilidad/zonas-de-parque-pago-bogota-tienen-9000-cupos-en-13-localidades"}]},
-{"id":"bogota-speed-humps","place":"Arterial speed humps","city":"Bogotá","country":"Colombia","lat":4.6200,"lon":-74.1200,"scope":"190 humps","family":"calming","status":"program","evidence":"measured","records":[{"date":"2026-11-21","type":"Traffic calming","serves":"All street users","result":"190 parabolic humps: vulnerable-user injuries down more than 45% on treated sections, 90% speed compliance (city's own figures)","link":"https://bogota.gov.co/mi-ciudad/movilidad/bogota-reduce-lesionados-y-salva-vidas-gracias-resaltos-en-vias"}]},
-{"id":"elche-centre","place":"Centre pedestrianisation","city":"Elche","country":"Spain","lat":38.2669,"lon":-0.6983,"scope":"City centre","family":"plaza","status":"contested","evidence":"survey","records":[{"date":"2026-11-20","type":"Pedestrianisation","serves":"Shopkeeper","result":"Merchant survey: 59.6% report positive impact, yet 42.1% report sales down","link":"https://alicanteplaza.es/una-encuesta-de-comercio-en-elche-revela-que-la-peatonalizacion-del-centro-ha-supuesto-un-fuerte-revulsivo"}]},
-{"id":"tauranga-parking","place":"CBD-fringe paid parking","city":"Tauranga","country":"New Zealand","lat":-37.6878,"lon":176.1651,"scope":"CBD fringe","family":"curb","status":"contested","evidence":"survey","records":[{"date":"2026-11-21","type":"Short-term parking","serves":"Shopkeeper, short-stay customer","result":"Paid parking and two-hour limits: businesses report lost customers and sales (anecdotal)","link":"https://www.rnz.co.nz/news/national/574930/empty-streets-fewer-sales-tauranga-businesses-hit-by-new-parking-rules"}]},
-{"id":"us-asphalt-art","place":"Asphalt Art Safety Study","city":"17 US sites","country":"USA","lat":null,"lon":null,"scope":"Multi-city study","family":"calming","status":"permanent","evidence":"measured","records":[{"date":"2026-11-16","type":"Painted crossings and plazas","serves":"All pedestrians","result":"Crashes involving pedestrians and other vulnerable users down 50% (before-and-after, no control group)","link":"https://www.samschwartz.com/s/Asphalt-Art-Safety-Study.pdf"}]}
+ {
+  "id": "paris-rues-aux-ecoles",
+  "place": "Rues aux écoles",
+  "city": "Paris",
+  "country": "France",
+  "lat": 48.8566,
+  "lon": 2.3522,
+  "scope": "Citywide",
+  "family": "school",
+  "status": "program",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "School streets",
+    "serves": "Child, caregiver",
+    "result": "More than 300 school streets; nitrogen dioxide outside schools down about 30% on average",
+    "link": "https://www.paris.fr/pages/57-nouvelles-rues-aux-ecoles-dans-paris-8197"
+   }
+  ]
+ },
+ {
+  "id": "hoboken-daylighting",
+  "place": "Daylighting and Vision Zero",
+  "city": "Hoboken",
+  "country": "USA",
+  "lat": 40.744,
+  "lon": -74.0324,
+  "scope": "Citywide",
+  "family": "calming",
+  "status": "program",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Corners and crossings",
+    "serves": "Child, older adult",
+    "result": "Nine years without a traffic death; 25 feet kept clear of parked cars at intersections",
+    "link": "https://www.planetizen.com/news/2026/06/137774-hobokens-20-vision-zero-fix"
+   }
+  ]
+ },
+ {
+  "id": "hoboken-washington-street",
+  "place": "Washington Street",
+  "city": "Hoboken",
+  "country": "USA",
+  "lat": 40.74,
+  "lon": -74.03,
+  "scope": "Street",
+  "family": "curb",
+  "status": "reversed",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-17",
+    "type": "Camera enforcement",
+    "serves": "Courier, cyclist",
+    "result": "CLEAR camera pilot: loading-zone violations down 66%, bike-lane blocking down 59%, then frozen by council after three months",
+    "link": "https://nyc.streetsblog.org/2026/01/20/hobokens-short-lived-camera-enforcement-program-got-drivers-out-of-bike-and-bus-lanes"
+   }
+  ]
+ },
+ {
+  "id": "dc-curbflow",
+  "place": "curbFlow loading zone pilot",
+  "city": "Washington DC",
+  "country": "USA",
+  "lat": 38.9072,
+  "lon": -77.0369,
+  "scope": "Nine locations",
+  "family": "curb",
+  "status": "pilot",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Loading and curb",
+    "serves": "Courier, shopkeeper",
+    "result": "Double parking down 64% in a three-month pilot at nine locations (pilot data, partly vendor-reported)",
+    "link": "https://www.itskrs.its.dot.gov/node/209178"
+   }
+  ]
+ },
+ {
+  "id": "pittsburgh-smart-loading",
+  "place": "Smart Loading Zones",
+  "city": "Pittsburgh",
+  "country": "USA",
+  "lat": 40.4406,
+  "lon": -79.9959,
+  "scope": "Pilot zones",
+  "family": "curb",
+  "status": "pilot",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Loading and curb",
+    "serves": "Courier, shopkeeper",
+    "result": "Double parking down 40% (pilot data, partly vendor-reported)",
+    "link": "https://www.cmu.edu/metro21/news/news-articles/news-articles-2023/images/pittsburgh-case-study---stage-1---final-1-002.pdf"
+   }
+  ]
+ },
+ {
+  "id": "milan-piazze-aperte",
+  "place": "Piazze Aperte",
+  "city": "Milan",
+  "country": "Italy",
+  "lat": 45.4642,
+  "lon": 9.19,
+  "scope": "Citywide",
+  "family": "placemaking",
+  "status": "program",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Pocket plazas",
+    "serves": "Older adult, teenager, cafe owner",
+    "result": "42 interventions from 2018 to 2023 with 450 benches; a few weeks to program, a few days to build",
+    "link": "https://www.comune.milano.it/en/aree-tematiche/quartieri/piano-quartieri/piazze-aperte"
+   }
+  ]
+ },
+ {
+  "id": "sf-quick-build",
+  "place": "Quick-Build Program",
+  "city": "San Francisco",
+  "country": "USA",
+  "lat": 37.7749,
+  "lon": -122.4194,
+  "scope": "Citywide",
+  "family": "calming",
+  "status": "program",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Quick-build process",
+    "serves": "All street users",
+    "result": "Built in weeks or months, at as little as a tenth of the time and cost of traditional projects; reviewed within 24 months",
+    "link": "https://www.sfmta.com/quickbuild"
+   }
+  ]
+ },
+ {
+  "id": "barcelona-sant-antoni",
+  "place": "Superilla Sant Antoni and Consell de Cent",
+  "city": "Barcelona",
+  "country": "Spain",
+  "lat": 41.383,
+  "lon": 2.16,
+  "scope": "Neighbourhood",
+  "family": "superblock",
+  "status": "permanent",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Superblocks",
+    "serves": "Residents, shopkeeper",
+    "result": "Sant Antoni shopping area visitors up 16% in the opening year; maintenance on Consell de Cent up to ten times an ordinary street per block",
+    "link": "https://barcelona.cat/pla-superilla-barcelona/en/superblocks-green-hubs-ans-squares"
+   }
+  ]
+ },
+ {
+  "id": "vancouver-parklets",
+  "place": "Parklet pilot",
+  "city": "Vancouver",
+  "country": "Canada",
+  "lat": 49.2827,
+  "lon": -123.1207,
+  "scope": "Citywide",
+  "family": "parklet",
+  "status": "pilot",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Parklets",
+    "serves": "Cafe owner, pedestrians",
+    "result": "72% of businesses saw no sales change, 13.6% a gain, 3% a loss",
+    "link": "https://vancouver.ca/files/cov/monitoring-summary-report.pdf"
+   }
+  ]
+ },
+ {
+  "id": "vancouver-school-streets",
+  "place": "School Streets",
+  "city": "Vancouver",
+  "country": "Canada",
+  "lat": 49.25,
+  "lon": -123.1,
+  "scope": "Citywide",
+  "family": "school",
+  "status": "program",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-21",
+    "type": "School streets",
+    "serves": "Child, caregiver",
+    "result": "2026 report: 93% of students felt safer; support up 21% after people experienced it (surveys, low response)",
+    "link": "https://vancouver.ca/files/cov/school-streets-report-2026.pdf"
+   }
+  ]
+ },
+ {
+  "id": "philly-university-city",
+  "place": "University City parklets",
+  "city": "Philadelphia",
+  "country": "USA",
+  "lat": 39.9522,
+  "lon": -75.1932,
+  "scope": "District",
+  "family": "parklet",
+  "status": "pilot",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Parklets",
+    "serves": "Cafe owner, pedestrians",
+    "result": "Sales up 20% on average at host businesses (one to two weeks of data, few businesses)",
+    "link": "https://issuu.com/universitycity/docs/the_case_for_parklets_2015"
+   }
+  ]
+ },
+ {
+  "id": "philly-loading-zones",
+  "place": "Camera-enforced paid loading zones",
+  "city": "Philadelphia",
+  "country": "USA",
+  "lat": 39.9526,
+  "lon": -75.1652,
+  "scope": "52 blocks",
+  "family": "curb",
+  "status": "permanent",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Loading and curb",
+    "serves": "Courier, shopkeeper",
+    "result": "Grew from 22 to 52 blocks; 10 cents a minute, $51 fine; traffic-flow gain is the authority's own claim",
+    "link": "https://www.phillyvoice.com/ppa-loading-zones-curbpass-app-how-to-pay-violations-parking/"
+   },
+   {
+    "date": "2026-11-17",
+    "type": "Loading and curb",
+    "serves": "Courier, shopkeeper",
+    "result": "15 months on: freight use of the bays up 97% (authority's figure)",
+    "link": "https://usa.streetsblog.org/2026/08/24/philadelphia-figured-out-to-stop-double-parking-will-other-cities-follow-suit"
+   }
+  ]
+ },
+ {
+  "id": "nyc-pearl-street",
+  "place": "Pearl Street plaza, Dumbo",
+  "city": "New York",
+  "country": "USA",
+  "lat": 40.7033,
+  "lon": -73.9873,
+  "scope": "Street",
+  "family": "placemaking",
+  "status": "permanent",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Pocket plazas",
+    "serves": "Shopkeeper, pedestrians",
+    "result": "Curb-lane plaza: sales up 14% on the block and 77% more people sitting (city's own study, Measuring the Street)",
+    "link": "https://www.cbsnews.com/newyork/news/city-sponsored-study-touts-benefits-of-pedestrian-plazas-bike-lanes/"
+   }
+  ]
+ },
+ {
+  "id": "nyc-hudson-square",
+  "place": "Gated school street, Hudson Square",
+  "city": "New York",
+  "country": "USA",
+  "lat": 40.7262,
+  "lon": -74.0076,
+  "scope": "Street",
+  "family": "school",
+  "status": "permanent",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "School streets",
+    "serves": "Child, caregiver",
+    "result": "First permanently gated school street in the city; programme at 77 locations; result not stated",
+    "link": "https://www.6sqft.com/nyc-unveils-first-permanently-gated-school-street-in-hudson-square/?p=248981"
+   }
+  ]
+ },
+ {
+  "id": "montreal-plateau-school",
+  "place": "Active School Streets, Plateau",
+  "city": "Montréal",
+  "country": "Canada",
+  "lat": 45.5225,
+  "lon": -73.583,
+  "scope": "National initiative",
+  "family": "school",
+  "status": "pilot",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "School streets",
+    "serves": "Child, caregiver",
+    "result": "11 school streets in four provinces in 2025/26 (Montréal, Vancouver, Mississauga, Markham); Plateau pilot becoming permanent",
+    "link": "https://greencommunitiescanada.org/?p=17038"
+   },
+   {
+    "date": "2026-11-16",
+    "type": "School streets (guide)",
+    "serves": "Child, caregiver",
+    "result": "Centre d'écologie urbaine guide sets out three permanent models: calming without closure, timed closure, full pedestrianisation",
+    "link": "https://kollectif.net/app/uploads/2026/03/Centre-decologie-urbaine_Guide-rues-ecoles-permanentes_2026_Web_VF.pdf"
+   }
+  ]
+ },
+ {
+  "id": "seattle-loading",
+  "place": "Commercial Loading Modernization, stage two",
+  "city": "Seattle",
+  "country": "USA",
+  "lat": 47.6062,
+  "lon": -122.3321,
+  "scope": "Citywide",
+  "family": "curb",
+  "status": "pilot",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Loading and curb",
+    "serves": "Courier, shopkeeper",
+    "result": "Stage two started in November 2026; result not stated",
+    "link": "https://seattle.gov/transportation/projects-and-programs/programs/parking-program/commercial-loading-modernization-project---stage-two"
+   }
+  ]
+ },
+ {
+  "id": "seattle-pike-place",
+  "place": "Pike Place",
+  "city": "Seattle",
+  "country": "USA",
+  "lat": 47.6097,
+  "lon": -122.3422,
+  "scope": "Street",
+  "family": "placemaking",
+  "status": "pilot",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-20",
+    "type": "Timed pedestrianisation",
+    "serves": "Shopkeeper, pedestrians",
+    "result": "Vehicle restriction 10am to 4pm, loading and ADA exempt: tenant sales up 6.5%, restaurants up 10.2%",
+    "link": "https://www.theurbanist.org/pike-place-market-pedestrianization-pilot-boosts-sales-and-visits/"
+   }
+  ]
+ },
+ {
+  "id": "brussels-rhetorique",
+  "place": "Rue de la Rhétorique",
+  "city": "Saint-Gilles, Brussels",
+  "country": "Belgium",
+  "lat": 50.8335,
+  "lon": 4.346,
+  "scope": "Street",
+  "family": "school",
+  "status": "reversed",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "School streets (refusal)",
+    "serves": "Child, caregiver",
+    "result": "Mayor ruled out full pedestrianisation although 69.5% of surveyed parents backed it",
+    "link": "https://www.dhnet.be/regions/bruxelles/bruxelles-mobilite/2026/06/08/malgre-le-soutien-des-parents-deleves-la-pietonnisation-de-la-rue-de-la-rhetorique-a-saint-gilles-est-ecartee-E74PJMKBMZCYVI6AOJ3YM4V6JM/"
+   }
+  ]
+ },
+ {
+  "id": "madison-school-street",
+  "place": "School Street pilot",
+  "city": "Madison",
+  "country": "USA",
+  "lat": 43.0731,
+  "lon": -89.4012,
+  "scope": "Street",
+  "family": "school",
+  "status": "pilot",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "School streets (evaluation)",
+    "serves": "Child, caregiver",
+    "result": "Three-week pilot; barriers staffed twice a day; average speeds about 16 to 19 mph before and during (weak evidence)",
+    "link": "https://www.cityofmadison.com/traffic-engineering/documents/SS4A%20Final%20Report%20-%20School%20Street_FINAL_2026.09.pdf"
+   }
+  ]
+ },
+ {
+  "id": "valencia-la-petxina",
+  "place": "Superilla La Petxina",
+  "city": "València",
+  "country": "Spain",
+  "lat": 39.4745,
+  "lon": -0.39,
+  "scope": "Neighbourhood",
+  "family": "superblock",
+  "status": "permanent",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Superblocks (tactical)",
+    "serves": "Child, older adult, cafe owner",
+    "result": "Built in three months; car space 7,307 to 2,646 m²; pedestrian space 4,623 to 8,593 m²; NO₂ at the central crossing 28.9 to 22.2 µg/m³; but residents calling the area healthy fell from 48% to 27% (before-and-after, no control)",
+    "link": "https://www.valencia.es/cas/urbanismo/proyectos-urbanos/-/content/superilla-la-petxina"
+   }
+  ]
+ },
+ {
+  "id": "valencia-loading-cameras",
+  "place": "Loading zone cameras",
+  "city": "València",
+  "country": "Spain",
+  "lat": 39.4699,
+  "lon": -0.3763,
+  "scope": "25 zones",
+  "family": "curb",
+  "status": "pilot",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-17",
+    "type": "Curb monitoring",
+    "serves": "Courier, shopkeeper",
+    "result": "Computer-vision cameras on 25 loading zones for €71,692.50; result not stated",
+    "link": "https://www.elperiodic.com/valencia/ayuntamiento-valencia-monitoriza-zonas-carga-descarga-ciudad-mediante-camaras-vision-artificial_1043528"
+   }
+  ]
+ },
+ {
+  "id": "valencia-school-gates",
+  "place": "School gates, Sant Antoni and Jaume Roig",
+  "city": "València",
+  "country": "Spain",
+  "lat": 39.479,
+  "lon": -0.359,
+  "scope": "Two schools",
+  "family": "school",
+  "status": "permanent",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-18",
+    "type": "School streets",
+    "serves": "Child, caregiver",
+    "result": "Waiting areas of 37 and 121 m² plus a school-hours Kiss & Go bay; result not stated",
+    "link": "https://www.valencia.es/es/-/recuperaci%C3%B3n-del-espacio-peatonal-en-centros-educativos-de-sant-antoni-y-jaume-roig"
+   }
+  ]
+ },
+ {
+  "id": "greenwich-nms",
+  "place": "West and East Greenwich scheme",
+  "city": "London (Greenwich)",
+  "country": "UK",
+  "lat": 51.481,
+  "lon": -0.005,
+  "scope": "Neighbourhood",
+  "family": "superblock",
+  "status": "permanent",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Superblocks (timed camera filters)",
+    "serves": "Residents, child, older adult",
+    "result": "Traffic in filter hours down up to 52% (East) and 66% (West); up 21% to 32% on West boundary roads; recommended for permanence Feb 2026 (no control; a new river tunnel muddies figures)",
+    "link": "https://www.royalgreenwich.gov.uk/sites/default/files/2026-03/west-east-greenwich-monitoring-report-202603-FINAL.pdf"
+   }
+  ]
+ },
+ {
+  "id": "hackney-ufton-road",
+  "place": "Ufton Road filter",
+  "city": "London (Hackney)",
+  "country": "UK",
+  "lat": 51.539,
+  "lon": -0.083,
+  "scope": "Street",
+  "family": "superblock",
+  "status": "permanent",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Superblocks (single filter)",
+    "serves": "Residents, child",
+    "result": "Planter filter trialled June 2020, made permanent; Southgate Grove daily traffic 1,071 to 434 (down 59%), down on two boundary roads too",
+    "link": "https://hackney.gov.uk/ufton-road-ltn"
+   }
+  ]
+ },
+ {
+  "id": "ealing-pitshanger",
+  "place": "Pitshanger Lane",
+  "city": "London (Ealing)",
+  "country": "UK",
+  "lat": 51.525,
+  "lon": -0.316,
+  "scope": "Street",
+  "family": "curb",
+  "status": "contested",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Short-term parking (contested)",
+    "serves": "Shopkeeper, short-stay customer",
+    "result": "Registration now required for the free 30 minutes; 10,300 sessions Oct 2025 to Apr 2026; traders report customers down about 10%; 2,537-signature petition against",
+    "link": "https://www.ealing.news/?p=27336"
+   }
+  ]
+ },
+ {
+  "id": "haringey-westbury",
+  "place": "Westbury Avenue",
+  "city": "London (Haringey)",
+  "country": "UK",
+  "lat": 51.596,
+  "lon": -0.099,
+  "scope": "Street",
+  "family": "calming",
+  "status": "proposed",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-21",
+    "type": "Traffic calming",
+    "serves": "All pedestrians",
+    "result": "Raised zebra and speed hump proposed after 43-47% of drivers exceeded 20 mph; about £87k; not yet built",
+    "link": "https://www.minutes.haringey.gov.uk/documents/s158744/Report - Proposed speed reduction measures on Westbury Avenue N22.pdf"
+   }
+  ]
+ },
+ {
+  "id": "waltham-forest-parklets",
+  "place": "Parklet programme",
+  "city": "London (Waltham Forest)",
+  "country": "UK",
+  "lat": 51.5886,
+  "lon": -0.0118,
+  "scope": "Borough",
+  "family": "parklet",
+  "status": "program",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-21",
+    "type": "Parklets",
+    "serves": "Shopkeeper, residents",
+    "result": "Two tracks: council-built for businesses, resident-built community parklets; result not stated",
+    "link": "https://www.walthamforest.gov.uk/libraries-arts-parks-and-leisure/parks-and-open-spaces/parklets"
+   }
+  ]
+ },
+ {
+  "id": "berlin-pankow-kiezblocks",
+  "place": "Winsviertel and Bötzowkiez",
+  "city": "Berlin (Pankow)",
+  "country": "Germany",
+  "lat": 52.532,
+  "lon": 13.428,
+  "scope": "Neighbourhood",
+  "family": "superblock",
+  "status": "proposed",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Superblocks (business baseline)",
+    "serves": "Shopkeeper, courier",
+    "result": "Baseline only: 87 businesses surveyed; about a fifth of customers come by car (businesses' estimate); about three quarters have no loading zone; repeat survey planned",
+    "link": "https://www.berlin.de/ba-pankow/aktuelles/pressemitteilungen/2026/pressemitteilung.1679995.php"
+   }
+  ]
+ },
+ {
+  "id": "berlin-klimakieze",
+  "place": "Klimakieze resident survey",
+  "city": "Berlin",
+  "country": "Germany",
+  "lat": 52.49,
+  "lon": 13.39,
+  "scope": "Four neighbourhoods",
+  "family": "superblock",
+  "status": "proposed",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Superblocks (evidence)",
+    "serves": "Residents",
+    "result": "Support for 13 calming measures ranged 61% to 88% among 1,480 randomly sampled residents (peer-reviewed; attitudes, not outcomes)",
+    "link": "https://www.rifs-potsdam.de/en/news/broad-support-reducing-through-traffic-berlin-neighbourhoods"
+   }
+  ]
+ },
+ {
+  "id": "portland-hawthorne",
+  "place": "Heart of Hawthorne plaza",
+  "city": "Portland",
+  "country": "USA",
+  "lat": 45.5121,
+  "lon": -122.626,
+  "scope": "Street",
+  "family": "placemaking",
+  "status": "pilot",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Pocket plazas",
+    "serves": "Older adult, caregiver, shopkeeper",
+    "result": "Five-month pilot; loading and accessible space moved to the corners; 87% of 960 respondents want it permanent; no traffic complaints; no sales data",
+    "link": "https://www.portland.gov/transportation/planning/plazas/documents/heart-hawthorne-2025-evaluation-report/download"
+   }
+  ]
+ },
+ {
+  "id": "minneapolis-nicollet",
+  "place": "Nicollet Avenue, Eat Street",
+  "city": "Minneapolis",
+  "country": "USA",
+  "lat": 44.96,
+  "lon": -93.278,
+  "scope": "Street",
+  "family": "curb",
+  "status": "pilot",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-17",
+    "type": "Curb data pilot",
+    "serves": "Courier, shopkeeper",
+    "result": "52 solar cameras and a digital curb inventory; about 331 double-parking sessions a day measured; targets not met",
+    "link": "https://www.transportation.gov/sites/dot.gov/files/2026-10/Minneapolis%20FIR%20Open%20Data%20Approach%20to%20Curbside%20Management%20508%20compliant.pdf"
+   }
+  ]
+ },
+ {
+  "id": "madrid-dum360",
+  "place": "DUM 360 loading bays",
+  "city": "Madrid",
+  "country": "Spain",
+  "lat": 40.4168,
+  "lon": -3.7038,
+  "scope": "Citywide",
+  "family": "curb",
+  "status": "program",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-17",
+    "type": "Loading and curb",
+    "serves": "Courier, shopkeeper",
+    "result": "App-ticketed bays with a 45-minute limit; 486 bays with in-ground sensors; 76,035 registered professionals",
+    "link": "https://diario.madrid.es/blog/notas-de-prensa/la-plazas-de-carga-y-descarga-sensorizadas-por-el-ayuntamiento-dentro-de-la-estrategia-dum-360-muestran-una-ocupacion-superior-al-60/"
+   }
+  ]
+ },
+ {
+  "id": "madrid-street-furniture",
+  "place": "Street furniture accessibility programme",
+  "city": "Madrid",
+  "country": "Spain",
+  "lat": 40.425,
+  "lon": -3.695,
+  "scope": "Citywide",
+  "family": "furniture",
+  "status": "program",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-21",
+    "type": "Street furniture",
+    "serves": "Older adult, wheelchair user",
+    "result": "About 395,000 items audited, target 90% compliant by 2027, €7.4M",
+    "link": "https://www.timeout.es/madrid/es/noticias/asi-van-a-ser-los-nuevos-bancos-de-madrid-mas-colores-y-mejoras-en-la-accesibilidad-y-sostenibilidad-020726"
+   }
+  ]
+ },
+ {
+  "id": "swindon-commercial-road",
+  "place": "Commercial Road",
+  "city": "Swindon",
+  "country": "UK",
+  "lat": 51.559,
+  "lon": -1.788,
+  "scope": "Street",
+  "family": "curb",
+  "status": "pilot",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-17",
+    "type": "Short-term parking",
+    "serves": "Shopkeeper, short-stay customer",
+    "result": "Traffic lane converted to 35-plus free 20-minute bays on an 18-month experimental order; result not stated",
+    "link": "https://www.swindon24.co.uk/news/free-20-minute-parking-introduced-on-commercial-road-while-price-rises/"
+   }
+  ]
+ },
+ {
+  "id": "munich-delivery-zones",
+  "place": "Smart delivery zones",
+  "city": "Munich",
+  "country": "Germany",
+  "lat": 48.1351,
+  "lon": 11.582,
+  "scope": "21 zones",
+  "family": "curb",
+  "status": "pilot",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-17",
+    "type": "Loading and curb",
+    "serves": "Courier",
+    "result": "21 sensor-equipped delivery zones with live availability in the mo2B app; result not stated",
+    "link": "https://civitas.eu/news/munich-launches-smart-delivery-zones-to-improve-urban-logistics-and-reduce-traffic"
+   }
+  ]
+ },
+ {
+  "id": "wellington-freyberg",
+  "place": "Freyberg Street",
+  "city": "Wellington",
+  "country": "New Zealand",
+  "lat": -41.327,
+  "lon": 174.793,
+  "scope": "Street",
+  "family": "school",
+  "status": "permanent",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-18",
+    "type": "School streets",
+    "serves": "Child, caregiver",
+    "result": "School closure made permanent Aug 2026: traffic down 66%, speeds down 25%, Queens Drive traffic up 21%",
+    "link": "https://www.transportprojects.org.nz/current/freyberg-street"
+   }
+  ]
+ },
+ {
+  "id": "auckland-marlborough",
+  "place": "Marlborough Primary school street",
+  "city": "Auckland",
+  "country": "New Zealand",
+  "lat": -36.779,
+  "lon": 174.722,
+  "scope": "Street",
+  "family": "school",
+  "status": "pilot",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-18",
+    "type": "School streets (timed)",
+    "serves": "Child, caregiver",
+    "result": "Timed cone closure: 82% of parents say safety improved, 53% of residents back continuing",
+    "link": "https://at.govt.nz/media/a5ff2gla/marlborough-primary-school-street-evaluation.pdf"
+   }
+  ]
+ },
+ {
+  "id": "vitoria-nicaragua",
+  "place": "Calle Nicaragua",
+  "city": "Vitoria-Gasteiz",
+  "country": "Spain",
+  "lat": 42.855,
+  "lon": -2.69,
+  "scope": "Street",
+  "family": "school",
+  "status": "permanent",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-18",
+    "type": "School streets",
+    "serves": "Child, caregiver",
+    "result": "Pedestrianised at Luis Elejalde school: benches, trees, play, ramps; about €230,000, three months",
+    "link": "https://www.gasteizhoy.com/peatonal-calle-nicaragua-luis-elejalde/"
+   }
+  ]
+ },
+ {
+  "id": "fortaleza-antonio-pereira",
+  "place": "Rua Antônio Pereira",
+  "city": "Fortaleza",
+  "country": "Brazil",
+  "lat": -3.795,
+  "lon": -38.565,
+  "scope": "Street",
+  "family": "school",
+  "status": "permanent",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-18",
+    "type": "School streets",
+    "serves": "Child, caregiver",
+    "result": "Caminhos da Escola: 1,900 m² reclaimed, 22 seats; over 90% of children surveyed feel safer",
+    "link": "https://globaldesigningcities.org/update/caminhos-da-escola-how-streets-for-kids-transformed-school-streets-in-fortalezas-planalto-ayrton-senna-neighborhood/"
+   }
+  ]
+ },
+ {
+  "id": "dortmund-school-streets",
+  "place": "School streets pilot",
+  "city": "Dortmund",
+  "country": "Germany",
+  "lat": 51.5136,
+  "lon": 7.4653,
+  "scope": "Three schools",
+  "family": "school",
+  "status": "pilot",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-18",
+    "type": "School streets",
+    "serves": "Child, caregiver",
+    "result": "Qualitative evaluation, no figures; aim to keep permanently",
+    "link": "https://www.dortmund.de/newsroom/presse-mitteilungen/schulstrassen-zeigen-wirkung-schulweg-wird-sicherer-selbststaendigkeit-der-kinder-waechst-2.html"
+   }
+  ]
+ },
+ {
+  "id": "helsinki-school-street",
+  "place": "School street trial",
+  "city": "Helsinki",
+  "country": "Finland",
+  "lat": 60.1699,
+  "lon": 24.9384,
+  "scope": "Pilot sites",
+  "family": "school",
+  "status": "proposed",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-18",
+    "type": "School streets (no closure)",
+    "serves": "Child, caregiver",
+    "result": "Raised junctions, plantings, lighting; trials from Aug 2027; no results yet",
+    "link": "https://www.hel.fi/en/urban-environment-and-traffic/urban-planning-and-construction/plans-and-building-projects/school-street-trial-a-safer-and-more-pleasant-journey-to-school"
+   }
+  ]
+ },
+ {
+  "id": "austin-left-turn",
+  "place": "Left-turn calming, 16 intersections",
+  "city": "Austin",
+  "country": "USA",
+  "lat": 30.2672,
+  "lon": -97.7431,
+  "scope": "16 intersections",
+  "family": "calming",
+  "status": "program",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-19",
+    "type": "Corners and crossings",
+    "serves": "All pedestrians",
+    "result": "Pedestrian left-turn crashes down 46%, injury crashes down 56% vs five-year average; crash costs $3.7M to $0.7M a year",
+    "link": "https://communityimpact.com/north-central-austin/transportation/austin-sees-46-drop-in-pedestrian-crashes-after-left-turn-safety-pilot/"
+   }
+  ]
+ },
+ {
+  "id": "strasbourg-benches",
+  "place": "Bench trial",
+  "city": "Strasbourg",
+  "country": "France",
+  "lat": 48.5734,
+  "lon": 7.7521,
+  "scope": "Citywide",
+  "family": "furniture",
+  "status": "pilot",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-19",
+    "type": "Street furniture",
+    "serves": "Older adult",
+    "result": "Several models placed on the street for residents to test; 84% positive for the reduced-mobility bench",
+    "link": "https://participer.strasbourg.eu/documents/d/participer/bilan-plan-bancs-2026"
+   }
+  ]
+ },
+ {
+  "id": "laval-plan-bancs",
+  "place": "Plan Bancs",
+  "city": "Laval",
+  "country": "France",
+  "lat": 48.0707,
+  "lon": -0.7734,
+  "scope": "Citywide",
+  "family": "furniture",
+  "status": "program",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-19",
+    "type": "Street furniture",
+    "serves": "Older adult",
+    "result": "40 new benches in 2025, sites chosen by resident consultation, €39,829 age-friendly grant",
+    "link": "https://www.laval.fr/fileadmin/documents/Presse/2025/16_12_2025_CP_LAVAL_-_Plan_Bancs_2025.pdf"
+   }
+  ]
+ },
+ {
+  "id": "chicago-ukrainian-village",
+  "place": "Bus-stop benches, Ukrainian Village",
+  "city": "Chicago",
+  "country": "USA",
+  "lat": 41.899,
+  "lon": -87.682,
+  "scope": "Bus stops",
+  "family": "furniture",
+  "status": "permanent",
+  "evidence": "none",
+  "records": [
+   {
+    "date": "2026-11-19",
+    "type": "Street furniture",
+    "serves": "Older adult, bus rider",
+    "result": "Residents' DIY benches replaced by city ADA benches within weeks; result not stated",
+    "link": "https://chicago.suntimes.com/news/2026/10/06/ukrainian-village-ada-seating-accessibility"
+   }
+  ]
+ },
+ {
+  "id": "bologna-trento-trieste",
+  "place": "Piazza Trento e Trieste",
+  "city": "Bologna",
+  "country": "Italy",
+  "lat": 44.486,
+  "lon": 11.355,
+  "scope": "Square",
+  "family": "calming",
+  "status": "permanent",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-19",
+    "type": "Kerb extensions",
+    "serves": "All pedestrians",
+    "result": "Kerb extensions, raised crossings, lighting, parking count unchanged; about €220,000, about three months; result not stated",
+    "link": "https://www.comune.bologna.it/novita/comunicati-stampa/sites/default/files/2026-05/2026_PIAZZA%20TRENTO%20E%20TRIESTE_PIEGHEVOLE%20A5_WEB.pdf"
+   }
+  ]
+ },
+ {
+  "id": "adelaide-melbourne-street",
+  "place": "Melbourne Street",
+  "city": "Adelaide",
+  "country": "Australia",
+  "lat": -34.91,
+  "lon": 138.605,
+  "scope": "Street",
+  "family": "calming",
+  "status": "permanent",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-19",
+    "type": "Wombat crossings",
+    "serves": "All pedestrians",
+    "result": "Two raised wombat crossings plus 40 km/h on a main street; $600,000 road safety funding; result not stated",
+    "link": "https://www.cityofadelaide.com.au/development-infrastructure/infrastructure/infrastructure-projects/wombat-crossings/"
+   }
+  ]
+ },
+ {
+  "id": "milwaukee-calming",
+  "place": "Citywide traffic calming",
+  "city": "Milwaukee",
+  "country": "USA",
+  "lat": 43.0389,
+  "lon": -87.9065,
+  "scope": "Citywide",
+  "family": "calming",
+  "status": "program",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-20",
+    "type": "Traffic calming",
+    "serves": "All street users",
+    "result": "Raised crossings, humps, bump-outs, road diets: speeding down 27% on 2024 projects; crashes down 15% on 2023 projects",
+    "link": "https://urbanmilwaukee.com/2025/09/26/new-speed-data-shows-dramatic-impact-of-milwaukees-traffic-calming-efforts/"
+   }
+  ]
+ },
+ {
+  "id": "peterborough-calming",
+  "place": "Neighbourhood calming pilots",
+  "city": "Peterborough",
+  "country": "Canada",
+  "lat": 44.3091,
+  "lon": -78.3197,
+  "scope": "Three pilots",
+  "family": "calming",
+  "status": "reversed",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-20",
+    "type": "Traffic calming",
+    "serves": "Residents, child",
+    "result": "Pilots cut speeds (e.g. 54 to 41 km/h) but council dropped the program and refused to make three pilots permanent",
+    "link": "https://peterboroughcurrents.ca/news/peterborough-moves-away-from-traffic-calming/"
+   }
+  ]
+ },
+ {
+  "id": "ottawa-bank-street",
+  "place": "Street Seats off Bank Street",
+  "city": "Ottawa",
+  "country": "Canada",
+  "lat": 45.411,
+  "lon": -75.695,
+  "scope": "Three side streets",
+  "family": "placemaking",
+  "status": "pilot",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-20",
+    "type": "Pocket plazas",
+    "serves": "Pedestrians, shopkeeper",
+    "result": "One season: 3.5x more people lingering, 66% visited nearby businesses more",
+    "link": "https://happycities.com/blog/ottawa-public-life-study-2025"
+   }
+  ]
+ },
+ {
+  "id": "cdmx-parklets",
+  "place": "Parklets pilot",
+  "city": "Mexico City",
+  "country": "Mexico",
+  "lat": 19.4326,
+  "lon": -99.1332,
+  "scope": "Citywide",
+  "family": "parklet",
+  "status": "pilot",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-20",
+    "type": "Parklets",
+    "serves": "Pedestrians, cafe owner",
+    "result": "300 on-site users surveyed: 71% agree to give up street parking for parklets",
+    "link": "https://semovi.cdmx.gob.mx/storage/app/media/Parklets%20resultados.pdf"
+   }
+  ]
+ },
+ {
+  "id": "bogota-paid-parking",
+  "place": "Paid on-street parking zones",
+  "city": "Bogotá",
+  "country": "Colombia",
+  "lat": 4.67,
+  "lon": -74.05,
+  "scope": "13 districts",
+  "family": "curb",
+  "status": "program",
+  "evidence": "outputs",
+  "records": [
+   {
+    "date": "2026-11-20",
+    "type": "Short-term parking",
+    "serves": "Pedestrians, short-stay customer",
+    "result": "9,000+ spaces in 13 districts; 73 km of public space claimed recovered",
+    "link": "https://bogota.gov.co/mi-ciudad/movilidad/zonas-de-parque-pago-bogota-tienen-9000-cupos-en-13-localidades"
+   }
+  ]
+ },
+ {
+  "id": "bogota-speed-humps",
+  "place": "Arterial speed humps",
+  "city": "Bogotá",
+  "country": "Colombia",
+  "lat": 4.62,
+  "lon": -74.12,
+  "scope": "190 humps",
+  "family": "calming",
+  "status": "program",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-21",
+    "type": "Traffic calming",
+    "serves": "All street users",
+    "result": "190 parabolic humps: vulnerable-user injuries down more than 45% on treated sections, 90% speed compliance (city's own figures)",
+    "link": "https://bogota.gov.co/mi-ciudad/movilidad/bogota-reduce-lesionados-y-salva-vidas-gracias-resaltos-en-vias"
+   }
+  ]
+ },
+ {
+  "id": "elche-centre",
+  "place": "Centre pedestrianisation",
+  "city": "Elche",
+  "country": "Spain",
+  "lat": 38.2669,
+  "lon": -0.6983,
+  "scope": "City centre",
+  "family": "placemaking",
+  "status": "contested",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-20",
+    "type": "Pedestrianisation",
+    "serves": "Shopkeeper",
+    "result": "Merchant survey: 59.6% report positive impact, yet 42.1% report sales down",
+    "link": "https://alicanteplaza.es/una-encuesta-de-comercio-en-elche-revela-que-la-peatonalizacion-del-centro-ha-supuesto-un-fuerte-revulsivo"
+   }
+  ]
+ },
+ {
+  "id": "tauranga-parking",
+  "place": "CBD-fringe paid parking",
+  "city": "Tauranga",
+  "country": "New Zealand",
+  "lat": -37.6878,
+  "lon": 176.1651,
+  "scope": "CBD fringe",
+  "family": "curb",
+  "status": "contested",
+  "evidence": "survey",
+  "records": [
+   {
+    "date": "2026-11-21",
+    "type": "Short-term parking",
+    "serves": "Shopkeeper, short-stay customer",
+    "result": "Paid parking and two-hour limits: businesses report lost customers and sales (anecdotal)",
+    "link": "https://www.rnz.co.nz/news/national/574930/empty-streets-fewer-sales-tauranga-businesses-hit-by-new-parking-rules"
+   }
+  ]
+ },
+ {
+  "id": "us-asphalt-art",
+  "place": "Asphalt Art Safety Study",
+  "city": "17 US sites",
+  "country": "USA",
+  "lat": null,
+  "lon": null,
+  "scope": "Multi-city study",
+  "family": "calming",
+  "status": "permanent",
+  "evidence": "measured",
+  "records": [
+   {
+    "date": "2026-11-16",
+    "type": "Painted crossings and plazas",
+    "serves": "All pedestrians",
+    "result": "Crashes involving pedestrians and other vulnerable users down 50% (before-and-after, no control group)",
+    "link": "https://www.samschwartz.com/s/Asphalt-Art-Safety-Study.pdf"
+   }
+  ]
+ }
 ]
