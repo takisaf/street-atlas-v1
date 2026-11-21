@@ -29,7 +29,8 @@ The Sheet has one row per record. Rows with the same `id` are one street, so a s
 - On your computer: `npm install`, then `GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... npm run google-token`, sign in, copy the printed `GOOGLE_REFRESH_TOKEN`.
 
 ### 3. Mapbox
-- Create a public token at account.mapbox.com → `NEXT_PUBLIC_MAPBOX_TOKEN`. Under URL restrictions, add your Vercel domain once you have it.
+- Your default public token is already in `.env.local` (not committed to git), so `npm run dev` shows the map straight away.
+- For the live site, create a second public token at account.mapbox.com with your Vercel domain under URL restrictions, and put that one in Vercel as `NEXT_PUBLIC_MAPBOX_TOKEN`. Anyone can copy a public token from the page source, and usage bills to your account, so the restriction matters.
 
 ### 4. GitHub and Vercel
 - Push this folder to a new GitHub repo, then import it in Vercel.
