@@ -12,7 +12,7 @@ The data lives in a Google Sheet, photos in Google Drive, and published photos i
 
 **Photo rule:** on the live site a project appears only when it is approved **and** has a photo. An approved project with an empty folder gets `photo_status = missing_photo` and stays hidden. Locally and on preview deployments everything shows, with a "photo pending" placeholder.
 
-The Sheet has one row per record. Rows with the same `id` are one place, so a street page builds a timeline over time.
+The Sheet has one row per record. Rows with the same `id` are one street, so a street page builds a timeline over time.
 
 ## Setup (about 30 minutes, once)
 
@@ -58,8 +58,8 @@ function publish() { SpreadsheetApp.getUi().alert(UrlFetchApp.fetch(SITE + '/api
 
 | Column | Filled by | Notes |
 |---|---|---|
-| id | Street Scout | Lowercase slug, e.g. `bologna-trento-trieste`. Same id = same place. |
-| place, city, country, scope | Street Scout | `city` may carry a borough: `London (Hackney)` |
+| id | Street Scout | Lowercase slug, e.g. `bologna-trento-trieste`. Same id = same street. |
+| street, city, country, scope | Street Scout | `city` may carry a borough: `London (Hackney)` |
 | lat, lon | Street Scout | Approximate; correct them before approving |
 | layer | Street Scout | school · calming · parklet · superblock · furniture · curb · placemaking |
 | status | Street Scout | pilot · permanent · program · proposed · contested · reversed |

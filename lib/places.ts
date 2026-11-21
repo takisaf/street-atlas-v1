@@ -19,7 +19,7 @@ function fromRows(rows: Row[]): Place[] {
     const num = (s: string) => (s === "" || isNaN(Number(s)) ? null : Number(s));
     return {
       id: first.id,
-      place: first.place,
+      place: first.street,
       city: first.city,
       country: first.country,
       lat: num(first.lat),

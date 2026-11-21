@@ -17,9 +17,9 @@ function auth() {
 
 export const sheetConfigured = () => Boolean(process.env.GOOGLE_SHEET_ID && process.env.GOOGLE_REFRESH_TOKEN);
 
-/** Columns of the "Street Atlas register" sheet, one row per record (a place can have several rows). */
+/** Columns of the "Street Atlas register" sheet, one row per record (a street can have several rows). */
 export const COLUMNS = [
-  "id", "place", "city", "country", "lat", "lon", "scope", "layer", "status", "evidence",
+  "id", "street", "city", "country", "lat", "lon", "scope", "layer", "status", "evidence",
   "type", "serves", "result", "source_url", "date_found", "review", "photo_status",
   "drive_folder_id", "photo_url", "photo_credit", "photo_drive_file", "notes",
 ] as const;
@@ -45,7 +45,8 @@ export async function readRows(): Promise<Row[]> {
     .map((cells, i) => {
       const row = { _row: i + 2 } as Row;
       for (const c of COLUMNS) {
-        const j = idx.indexOf(c);
+        let j = idx.indexOf(c);
+        if (j < 0 && c === "street") j = idx.indexOf("place"); // older header
         row[c] = j >= 0 ? String(cells[j] ?? "").trim() : "";
       }
       return row;
