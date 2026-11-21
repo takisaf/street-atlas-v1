@@ -1,0 +1,57 @@
+import "server-only";
+import seed from "@/data/seed.json";
+import { readRows, sheetConfigured, type Row } from "./google";
+import type { Place } from "./types";
+
+/**
+ * The photo rule: on the live site a place appears only when it is approved AND has a photo.
+ * Locally (or on preview deployments) everything shows, with a "photo pending" placeholder.
+ */
+export const isLive = () => process.env.VERCEL_ENV === "production";
+
+function fromRows(rows: Row[]): Place[] {
+  const byId = new Map<string, Row[]>();
+  for (const r of rows) byId.set(r.id, [...(byId.get(r.id) ?? []), r]);
+  return [...byId.values()].map((group) => {
+    const first = group[0];
+    const withPhoto = group.find((r) => r.photo_url);
+    const num = (s: string) => (s === "" || isNaN(Number(s)) ? null : Number(s));
+    return {
+      id: first.id,
+      place: first.place,
+      city: first.city,
+      country: first.country,
+      lat: num(first.lat),
+      lon: num(first.lon),
+      scope: first.scope,
+      family: first.layer,
+      status: first.status,
+      evidence: first.evidence,
+      review: group.some((r) => r.review === "approved") ? "approved" : first.review,
+      records: group
+        .filter((r) => r.review !== "rejected")
+        .map((r) => ({ date: r.date_found, type: r.type, serves: r.serves, result: r.result, link: r.source_url }))
+        .sort((a, b) => a.date.localeCompare(b.date)),
+      photo: withPhoto ? { url: withPhoto.photo_url, credit: withPhoto.photo_credit, source: withPhoto.source_url } : undefined,
+    } as Place & { review: string };
+  });
+}
+
+export async function getPlaces(): Promise<Place[]> {
+  let places: (Place & { review?: string })[];
+  if (sheetConfigured()) {
+    places = fromRows(await readRows());
+  } else {
+    places = seed as Place[];
+  }
+  if (isLive()) {
+    places = places.filter((p) => (p.review ?? "approved") === "approved" && p.photo);
+  } else {
+    places = places.filter((p) => p.review !== "rejected");
+  }
+  return places.sort((a, b) => a.city.localeCompare(b.city) || a.place.localeCompare(b.place));
+}
+
+export async function getPlace(id: string) {
+  return (await getPlaces()).find((p) => p.id === id);
+}

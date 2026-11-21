@@ -1,0 +1,112 @@
+import { google } from "googleapis";
+import { Readable } from "node:stream";
+
+/**
+ * Google access runs as YOU (OAuth refresh token), not a service account:
+ * service accounts have no Drive storage of their own and cannot upload into a personal Drive.
+ */
+function auth() {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN } = process.env;
+  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !GOOGLE_REFRESH_TOKEN) {
+    throw new Error("Google credentials are missing. See .env.example.");
+  }
+  const client = new google.auth.OAuth2(GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET);
+  client.setCredentials({ refresh_token: GOOGLE_REFRESH_TOKEN });
+  return client;
+}
+
+export const sheetConfigured = () => Boolean(process.env.GOOGLE_SHEET_ID && process.env.GOOGLE_REFRESH_TOKEN);
+
+/** Columns of the "Street Atlas register" sheet, one row per record (a place can have several rows). */
+export const COLUMNS = [
+  "id", "place", "city", "country", "lat", "lon", "scope", "layer", "status", "evidence",
+  "type", "serves", "result", "source_url", "date_found", "review", "photo_status",
+  "drive_folder_id", "photo_url", "photo_credit", "photo_drive_file", "notes",
+] as const;
+export type Column = (typeof COLUMNS)[number];
+export type Row = Record<Column, string> & { _row: number };
+
+const tab = () => process.env.GOOGLE_SHEET_TAB || "Register";
+const colLetter = (i: number) => {
+  let s = "";
+  for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
+  return s;
+};
+
+export async function readRows(): Promise<Row[]> {
+  const sheets = google.sheets({ version: "v4", auth: auth() });
+  const res = await sheets.spreadsheets.values.get({
+    spreadsheetId: process.env.GOOGLE_SHEET_ID!,
+    range: `${tab()}!A1:Z`,
+  });
+  const [header = [], ...body] = (res.data.values ?? []) as string[][];
+  const idx = header.map((h) => String(h).trim().toLowerCase());
+  return body
+    .map((cells, i) => {
+      const row = { _row: i + 2 } as Row;
+      for (const c of COLUMNS) {
+        const j = idx.indexOf(c);
+        row[c] = j >= 0 ? String(cells[j] ?? "").trim() : "";
+      }
+      return row;
+    })
+    .filter((r) => r.id);
+}
+
+export type CellUpdate = { row: number; column: Column; value: string };
+
+export async function writeCells(updates: CellUpdate[]) {
+  if (!updates.length) return;
+  const sheets = google.sheets({ version: "v4", auth: auth() });
+  const head = await sheets.spreadsheets.values.get({ spreadsheetId: process.env.GOOGLE_SHEET_ID!, range: `${tab()}!1:1` });
+  const header = ((head.data.values?.[0] ?? []) as string[]).map((h) => String(h).trim().toLowerCase());
+  const data = updates.flatMap((u) => {
+    const j = header.indexOf(u.column);
+    return j < 0 ? [] : [{ range: `${tab()}!${colLetter(j)}${u.row}`, values: [[u.value]] }];
+  });
+  await sheets.spreadsheets.values.batchUpdate({
+    spreadsheetId: process.env.GOOGLE_SHEET_ID!,
+    requestBody: { valueInputOption: "RAW", data },
+  });
+}
+
+/* ---------------- Drive ---------------- */
+
+const drive = () => google.drive({ version: "v3", auth: auth() });
+
+export async function ensureFolder(name: string): Promise<string> {
+  const d = drive();
+  const parent = process.env.DRIVE_ROOT_FOLDER_ID!;
+  const q = `'${parent}' in parents and name = '${name.replace(/'/g, "\\'")}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+  const found = await d.files.list({ q, fields: "files(id)", pageSize: 1 });
+  if (found.data.files?.[0]?.id) return found.data.files[0].id;
+  const made = await d.files.create({
+    requestBody: { name, parents: [parent], mimeType: "application/vnd.google-apps.folder" },
+    fields: "id",
+  });
+  return made.data.id!;
+}
+
+export async function uploadFile(folderId: string, name: string, mimeType: string, body: Buffer) {
+  await drive().files.create({
+    requestBody: { name, parents: [folderId] },
+    media: { mimeType, body: Readable.from(body) },
+    fields: "id",
+  });
+}
+
+export type DriveFile = { id: string; name: string; mimeType: string; modifiedTime: string };
+
+export async function listFolder(folderId: string): Promise<DriveFile[]> {
+  const res = await drive().files.list({
+    q: `'${folderId}' in parents and trashed = false`,
+    fields: "files(id,name,mimeType,modifiedTime)",
+    pageSize: 100,
+  });
+  return (res.data.files ?? []) as DriveFile[];
+}
+
+export async function downloadFile(fileId: string): Promise<Buffer> {
+  const res = await drive().files.get({ fileId, alt: "media" }, { responseType: "arraybuffer" });
+  return Buffer.from(res.data as ArrayBuffer);
+}

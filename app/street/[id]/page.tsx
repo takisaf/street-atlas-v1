@@ -1,0 +1,113 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getPlace, getPlaces } from "@/lib/places";
+import { keyDef, cityName, type Lens } from "@/lib/taxonomy";
+import type { Place } from "@/lib/types";
+
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateStaticParams() {
+  return (await getPlaces()).map((p) => ({ id: p.id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = await getPlace((await params).id);
+  if (!p) return {};
+  return {
+    title: `${p.place}, ${cityName(p.city)}`,
+    description: p.records.at(-1)?.result,
+    openGraph: p.photo ? { images: [p.photo.url] } : undefined,
+  };
+}
+
+function Chip({ p, lens }: { p: Place; lens: Lens }) {
+  const d = keyDef(lens, (p as Record<string, any>)[lens]);
+  return <span className="chip"><i style={{ "--c": d.color } as React.CSSProperties} />{d.label}</span>;
+}
+
+function locatorUrl(p: Place) {
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  if (!token || p.lat == null || p.lon == null) return null;
+  const color = keyDef("family", p.family).color.slice(1);
+  return `https://api.mapbox.com/styles/v1/mapbox/light-v11/static/pin-l+${color}(${p.lon},${p.lat})/${p.lon},${p.lat},13.5,0/640x400@2x?access_token=${token}`;
+}
+
+export default async function StreetPage({ params }: Props) {
+  const { id } = await params;
+  const p = await getPlace(id);
+  if (!p) notFound();
+
+  const all = await getPlaces();
+  const city = cityName(p.city);
+  const sameCity = all.filter((q) => q.id !== p.id && cityName(q.city) === city);
+  const sameLayer = all.filter((q) => q.id !== p.id && q.family === p.family && cityName(q.city) !== city).slice(0, 6);
+  const loc = locatorUrl(p);
+  const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+
+  const Item = ({ q }: { q: Place }) => {
+    const d = keyDef("family", q.family);
+    return (
+      <li><a href={`/street/${q.id}`}><i className="dot fill" style={{ "--c": d.color } as React.CSSProperties} /><span>{q.place}</span><span className="s">{cityName(q.city)}</span></a></li>
+    );
+  };
+
+  return (
+    <main>
+      <figure className="hero" style={{ margin: 0 }}>
+        {p.photo ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.photo.url} alt={`${p.place}, ${p.city}`} />
+            <figcaption>Photo: {p.photo.credit || host(p.photo.source)} · <a href={p.photo.source} target="_blank" rel="noopener">source</a></figcaption>
+          </>
+        ) : (
+          <div className="pending">Photo pending. This page will not appear on the live site until a photo is added in Drive and published.</div>
+        )}
+      </figure>
+
+      <section className="sheethead">
+        <div>
+          <div className="crumb"><a href="/">Atlas</a><span>/</span><span>{p.country}</span><span>/</span><span>{p.city}</span></div>
+          <h1>{p.place}</h1>
+          <div className="chips"><Chip p={p} lens="family" /><Chip p={p} lens="status" /><Chip p={p} lens="evidence" /></div>
+          <div className="facts">
+            <div><b>City</b><span>{p.city}</span></div>
+            <div><b>Scope</b><span>{p.scope}</span></div>
+            <div><b>Who it serves</b><span>{p.records[0]?.serves}</span></div>
+            <div><b>Records</b><span>{p.records.length}</span></div>
+          </div>
+        </div>
+        {loc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <div className="loc"><img src={loc} alt={`Map of ${p.place}`} /></div>
+        ) : (
+          <div className="loc pending">{p.lat == null ? "Multi-city study, no single pin" : "Add a Mapbox token to show the locator map"}</div>
+        )}
+      </section>
+
+      <section className="body">
+        <div>
+          <h2>Street record</h2>
+          {[...p.records].reverse().map((r, i) => (
+            <article className="rec" key={i}>
+              <time>{r.date}</time>
+              <div>
+                <div className="meta">{r.type}</div>
+                <p className="res">{r.result}</p>
+                <a className="open" href={r.link} target="_blank" rel="noopener">Source: {host(r.link)}</a>
+              </div>
+            </article>
+          ))}
+          <p style={{ marginTop: 28 }}><a className="open" href="/">← Back to the atlas</a></p>
+        </div>
+        <div className="related">
+          {sameCity.length > 0 && (<><h2>More in {city}</h2><ul>{sameCity.map((q) => <Item key={q.id} q={q} />)}</ul></>)}
+          {sameLayer.length > 0 && (<><h2>Same layer elsewhere</h2><ul>{sameLayer.map((q) => <Item key={q.id} q={q} />)}</ul></>)}
+        </div>
+      </section>
+    </main>
+  );
+}

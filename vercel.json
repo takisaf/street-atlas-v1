@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/cron/fetch-photos", "schedule": "0 9 * * *" },
+    { "path": "/api/cron/publish", "schedule": "0 18 * * *" }
+  ]
+}
