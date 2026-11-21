@@ -16,9 +16,11 @@ The Sheet has one row per record. Rows with the same `id` are one place, so a st
 
 ## Setup (about 30 minutes, once)
 
-### 1. Sheet and Drive
-- In Google Drive, make a folder `Street Atlas`, and inside it a folder `projects`. Copy the id of `projects` from its URL → `DRIVE_ROOT_FOLDER_ID`.
-- Create a Google Sheet "Street Atlas register", rename the first tab to `Register`, then **File → Import → Upload** `street-atlas-register.csv` (replace current sheet). Its 58 rows are the Street Scout finds so far, all `pending`. Copy the Sheet id from its URL → `GOOGLE_SHEET_ID`.
+### 1. Sheet and Drive (already done)
+- Drive folder `Street Atlas`, with `projects` inside: `DRIVE_ROOT_FOLDER_ID=1sKS2rq4Gn0v2l52EQPnwI2mdRuCw3Ovv`
+- Sheet "Street Atlas register", with 58 records, all `pending`: `GOOGLE_SHEET_ID=1a3XcXkrghhudSneCZAG7iX4z1UsNhIYuZhRhY5rFejE`
+- Tab **Register**: one row per record. Dropdowns on `layer`, `status`, `evidence` and `review`.
+- Tab **Categories**: the names, definitions and colours of every category. The site uses "Your name" when it is filled, otherwise "Current name". Never change a key in column B on its own: the register and the code use it.
 
 ### 2. Google access
 - In Google Cloud Console: create a project, enable **Google Sheets API** and **Google Drive API**.

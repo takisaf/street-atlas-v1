@@ -1,6 +1,7 @@
 import "server-only";
 import seed from "@/data/seed.json";
-import { readRows, sheetConfigured, type Row } from "./google";
+import { readRows, readCategories, sheetConfigured, type Row } from "./google";
+import { LENSES, type Lens, type Lenses } from "./taxonomy";
 import type { Place } from "./types";
 
 /**
@@ -54,4 +55,21 @@ export async function getPlaces(): Promise<Place[]> {
 
 export async function getPlace(id: string) {
   return (await getPlaces()).find((p) => p.id === id);
+}
+
+const GROUP_TO_LENS: Record<string, Lens> = { layer: "family", evidence: "evidence", status: "status" };
+
+/** Category names and colours: the Sheet's "Your name" wins, then "Current name", then the code defaults. */
+export async function getLenses(): Promise<Lenses> {
+  const lenses: Lenses = JSON.parse(JSON.stringify(LENSES));
+  if (!sheetConfigured()) return lenses;
+  try {
+    for (const c of await readCategories()) {
+      const lens = GROUP_TO_LENS[c.group];
+      if (lens) lenses[lens].keys[c.key] = { label: c.name, color: c.color, hollow: c.hollow };
+    }
+  } catch {
+    /* keep defaults if the tab is missing */
+  }
+  return lenses;
 }

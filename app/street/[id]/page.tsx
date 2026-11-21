@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPlace, getPlaces } from "@/lib/places";
-import { keyDef, cityName, type Lens } from "@/lib/taxonomy";
+import { getLenses, getPlace, getPlaces } from "@/lib/places";
+import { keyDef, cityName, type Lens, type Lenses } from "@/lib/taxonomy";
 import type { Place } from "@/lib/types";
 
 export const revalidate = 3600;
@@ -23,15 +23,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function Chip({ p, lens }: { p: Place; lens: Lens }) {
-  const d = keyDef(lens, (p as Record<string, any>)[lens]);
+function Chip({ p, lens, lenses }: { p: Place; lens: Lens; lenses: Lenses }) {
+  const d = keyDef(lens, (p as Record<string, any>)[lens], lenses);
   return <span className="chip"><i style={{ "--c": d.color } as React.CSSProperties} />{d.label}</span>;
 }
 
-function locatorUrl(p: Place) {
+function locatorUrl(p: Place, lenses: Lenses) {
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   if (!token || p.lat == null || p.lon == null) return null;
-  const color = keyDef("family", p.family).color.slice(1);
+  const color = keyDef("family", p.family, lenses).color.slice(1);
   return `https://api.mapbox.com/styles/v1/mapbox/light-v11/static/pin-l+${color}(${p.lon},${p.lat})/${p.lon},${p.lat},13.5,0/640x400@2x?access_token=${token}`;
 }
 
@@ -40,15 +40,15 @@ export default async function StreetPage({ params }: Props) {
   const p = await getPlace(id);
   if (!p) notFound();
 
-  const all = await getPlaces();
+  const [all, lenses] = await Promise.all([getPlaces(), getLenses()]);
   const city = cityName(p.city);
   const sameCity = all.filter((q) => q.id !== p.id && cityName(q.city) === city);
   const sameLayer = all.filter((q) => q.id !== p.id && q.family === p.family && cityName(q.city) !== city).slice(0, 6);
-  const loc = locatorUrl(p);
+  const loc = locatorUrl(p, lenses);
   const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
   const Item = ({ q }: { q: Place }) => {
-    const d = keyDef("family", q.family);
+    const d = keyDef("family", q.family, lenses);
     return (
       <li><a href={`/street/${q.id}`}><i className="dot fill" style={{ "--c": d.color } as React.CSSProperties} /><span>{q.place}</span><span className="s">{cityName(q.city)}</span></a></li>
     );
@@ -72,7 +72,7 @@ export default async function StreetPage({ params }: Props) {
         <div>
           <div className="crumb"><a href="/">Atlas</a><span>/</span><span>{p.country}</span><span>/</span><span>{p.city}</span></div>
           <h1>{p.place}</h1>
-          <div className="chips"><Chip p={p} lens="family" /><Chip p={p} lens="status" /><Chip p={p} lens="evidence" /></div>
+          <div className="chips"><Chip p={p} lens="family" lenses={lenses} /><Chip p={p} lens="status" lenses={lenses} /><Chip p={p} lens="evidence" lenses={lenses} /></div>
           <div className="facts">
             <div><b>City</b><span>{p.city}</span></div>
             <div><b>Scope</b><span>{p.scope}</span></div>

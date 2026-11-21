@@ -1,8 +1,10 @@
 export type Lens = "family" | "evidence" | "status";
 
-type KeyDef = { label: string; color: string; hollow?: boolean };
+export type KeyDef = { label: string; color: string; hollow?: boolean };
+export type Lenses = Record<Lens, { label: string; keys: Record<string, KeyDef> }>;
 
-export const LENSES: Record<Lens, { label: string; keys: Record<string, KeyDef> }> = {
+/** Defaults. The Categories tab of the Sheet overrides names and colours (see getLenses). */
+export const LENSES: Lenses = {
   family: {
     label: "Layer",
     keys: {
@@ -36,8 +38,8 @@ export const LENSES: Record<Lens, { label: string; keys: Record<string, KeyDef> 
   },
 };
 
-export const keyDef = (lens: Lens, key: string): KeyDef =>
-  LENSES[lens].keys[key] ?? { label: key || "Unknown", color: "#9aa2a9", hollow: true };
+export const keyDef = (lens: Lens, key: string, lenses: Lenses = LENSES): KeyDef =>
+  lenses[lens].keys[key] ?? { label: key || "Unknown", color: "#9aa2a9", hollow: true };
 
 /** Strip a borough in brackets: "London (Hackney)" -> "London" */
 export const cityName = (city: string) => city.replace(/\s*\(.*\)$/, "");

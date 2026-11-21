@@ -5,12 +5,13 @@ import type { Map as MapboxMap, GeoJSONSource, Popup } from "mapbox-gl";
 import type { Point } from "geojson";
 
 type Hit = { properties: Record<string, any>; geometry: Point };
-import { LENSES, keyDef, cityName, type Lens } from "@/lib/taxonomy";
+import { keyDef as baseKeyDef, cityName, type Lens, type Lenses } from "@/lib/taxonomy";
 import type { Place } from "@/lib/types";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-export default function Atlas({ places, token }: { places: Place[]; token: string }) {
+export default function Atlas({ places, lenses: LENSES, token }: { places: Place[]; lenses: Lenses; token: string }) {
+  const keyDef = (l: Lens, k: string) => baseKeyDef(l, k, LENSES);
   const [lens, setLens] = useState<Lens>("family");
   const [off, setOff] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
@@ -42,7 +43,8 @@ export default function Atlas({ places, token }: { places: Place[]; token: strin
           };
         }),
     }),
-    [visible, lens],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visible, lens, LENSES],
   );
 
   /* create the map once */
