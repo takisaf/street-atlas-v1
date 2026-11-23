@@ -6,7 +6,7 @@ import type { Place } from "./types";
 
 /**
  * The photo rule: on the live site a place appears only when it is approved AND has a photo.
- * Locally (or on preview deployments) everything shows, with a "photo pending" placeholder.
+ * Locally, on preview deployments, and before the Sheet is connected, everything shows with a "photo pending" placeholder.
  */
 export const isLive = () => process.env.VERCEL_ENV === "production";
 
@@ -45,7 +45,9 @@ export async function getPlaces(): Promise<Place[]> {
   } else {
     places = seed as Place[];
   }
-  if (isLive()) {
+  // The photo rule needs the register. With only the built-in starter data (no Sheet connected yet),
+  // everything shows with "photo pending" so a first deploy is not an empty map.
+  if (isLive() && sheetConfigured()) {
     places = places.filter((p) => (p.review ?? "approved") === "approved" && p.photo);
   } else {
     places = places.filter((p) => p.review !== "rejected");
