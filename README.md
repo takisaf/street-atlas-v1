@@ -55,6 +55,34 @@ function fetchPhotos() { SpreadsheetApp.getUi().alert(UrlFetchApp.fetch(SITE + '
 function publish() { SpreadsheetApp.getUi().alert(UrlFetchApp.fetch(SITE + '/api/cron/publish?key=' + KEY).getContentText()); }
 ```
 
+## Urban fabric (pilot cities)
+
+From city zoom (about 8.5) the map draws the urban fabric of each pilot city under the street pins. The globe itself stays clean: the colour switch and legend appear only from zoom 5.
+
+| Layer | Default | What it shows | Source |
+|---|---|---|---|
+| Barriers | On | Rail, canals and rivers as bold lines, motorways and trunk roads, and the crossings (bridges, underpasses) where main streets pass them | `public/fabric/<city>.json`; motorways live from Mapbox Streets |
+| Clusters | On | Areas cut apart by rail, water and large open land (parks, forest, airfields, big industrial sites), with working names | `public/fabric/<city>.json` |
+| Land use | Off | Residential, commercial, industrial, park, school areas | Mapbox Streets `landuse` |
+| Transit stops | Off | Rail, metro, light rail and tram stops | Mapbox Streets `transit_stop_label` |
+
+Click a cluster to see its name, size and the atlas streets inside it. Street pages in a pilot city show their cluster and the other streets in it.
+
+**Berlin** is built by `scripts/fabric/build_berlin.py` (Python 3, `pip install shapely numpy`):
+
+```
+python3 scripts/fabric/build_berlin.py
+```
+
+It downloads the BBBike data set (github.com/eserte/bbbike), cuts the city into clusters, merges pieces under 0.35 km² into a neighbour, extends rail lines that stop at tunnel portals until they meet the next barrier, and names each cluster after the districts (Ortsteile) it covers. Tuning values sit at the top of the script.
+
+Known gaps in this first build:
+- BBBike has no motorways, so the A100, A111, A113, A114 and A115 are drawn but don't cut clusters. The outer clusters (Rudow, Blankenfelde, Reinickendorf) are too big until an OpenStreetMap build adds them.
+- BBBike data is GPL-2, so `public/fabric/berlin.json` is GPL-2 too. An OpenStreetMap build would be ODbL instead.
+- Cluster names are working names for the Friday review.
+
+To add a city, write its build script, put the output in `public/fabric/`, and add it to `FABRIC_CITIES` in `lib/fabric.ts` (and to `lib/fabric-server.ts` for street pages).
+
 ## Sheet columns
 
 | Column | Filled by | Notes |

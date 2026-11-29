@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLenses, getPlace, getPlaces } from "@/lib/places";
+import { clusterFor } from "@/lib/fabric-server";
 import { keyDef, cityName, type Lens, type Lenses } from "@/lib/taxonomy";
 import type { Place } from "@/lib/types";
 
@@ -44,6 +45,7 @@ export default async function StreetPage({ params }: Props) {
   const city = cityName(p.city);
   const sameCity = all.filter((q) => q.id !== p.id && cityName(q.city) === city);
   const sameLayer = all.filter((q) => q.id !== p.id && q.family === p.family && cityName(q.city) !== city).slice(0, 6);
+  const cluster = clusterFor(p, all);
   const loc = locatorUrl(p, lenses);
   const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
@@ -78,6 +80,7 @@ export default async function StreetPage({ params }: Props) {
             <div><b>Scope</b><span>{p.scope}</span></div>
             <div><b>Who it serves</b><span>{p.records[0]?.serves}</span></div>
             <div><b>Records</b><span>{p.records.length}</span></div>
+            {cluster && <div><b>Cluster</b><span>{cluster.name}</span></div>}
           </div>
         </div>
         {loc ? (
@@ -104,6 +107,13 @@ export default async function StreetPage({ params }: Props) {
           <p style={{ marginTop: 28 }}><a className="open" href="/">← Back to the atlas</a></p>
         </div>
         <div className="related">
+          {cluster && (
+            <>
+              <h2>In the same cluster</h2>
+              <p className="note">{cluster.name} · {cluster.area_km2} km² · working name, bounded by rail, water and open land</p>
+              {cluster.neighbours.length > 0 ? <ul>{cluster.neighbours.map((q) => <Item key={q.id} q={q} />)}</ul> : <p className="note">No other atlas streets here yet.</p>}
+            </>
+          )}
           {sameCity.length > 0 && (<><h2>More in {city}</h2><ul>{sameCity.map((q) => <Item key={q.id} q={q} />)}</ul></>)}
           {sameLayer.length > 0 && (<><h2>Same layer elsewhere</h2><ul>{sameLayer.map((q) => <Item key={q.id} q={q} />)}</ul></>)}
         </div>
