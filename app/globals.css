@@ -1,14 +1,24 @@
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#ffffff, #141618);
-  --ink: light-dark(#17191b, #eef0f1);
-  --mute: light-dark(#5d646b, #9aa2a9);
-  --line: light-dark(#dfe2e5, #2b2f33);
-  --panel: light-dark(#f7f8f9, #1b1e21);
+  /* light is the default; the header switch sets data-theme="dark" */
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #17191b;
+  --mute: #5d646b;
+  --line: #dfe2e5;
+  --panel: #f7f8f9;
   --sign: #f5c400;
   --focus: #2b7de9;
   --font: "Overpass";
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141618;
+  --ink: #eef0f1;
+  --mute: #9aa2a9;
+  --line: #2b2f33;
+  --panel: #1b1e21;
+}
+.theme { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 12px; min-height: 36px; cursor: pointer; font-size: 13px; font-weight: 600; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font), "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
 a { color: inherit; }
@@ -38,7 +48,7 @@ button, input { font: inherit; color: inherit; }
 .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2px solid var(--c); }
 .dot.fill { background: var(--c); }
 .notoken { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--mute); background: var(--panel); }
-@media (max-width: 600px) { .plate { height: 62vh; } .legend { bottom: 12px; font-size: 13px; } }
+@media (max-width: 600px) { .plate { height: 62vh; } .legend { display: none; } }
 
 .side { display: flex; flex-direction: column; height: min(78vh, 760px); min-height: 440px; }
 @media (max-width: 900px) { .side { height: auto; } }
@@ -95,18 +105,4 @@ button, input { font: inherit; color: inherit; }
 .related li .s { margin-left: auto; font-size: 12px; color: var(--mute); }
 .related .note { font-size: 13px; color: var(--mute); margin: -6px 0 12px; }
 
-/* urban fabric panel (pilot cities, city zoom and closer) */
-.fabric { position: absolute; top: 64px; left: 12px; z-index: 2; width: 230px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 6px; }
-.fabric-h { display: flex; flex-direction: column; padding: 2px 2px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
-.fabric-h b { font-size: 15px; }
-.fabric-h span { font-size: 12px; color: var(--mute); }
-.fabric button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 4px 2px; min-height: 32px; cursor: pointer; font-size: 14px; text-align: left; }
-.fabric button[aria-pressed="false"] { opacity: .4; }
-.fabric p { font-size: 11.5px; line-height: 1.4; color: var(--mute); margin: 6px 2px 2px; }
-.sw { width: 22px; height: 12px; flex: none; border-radius: 2px; }
-.sw-barriers { background: linear-gradient(var(--ink), var(--ink)) center / 100% 3px no-repeat, linear-gradient(#2b7de9, #2b7de9) center 85% / 100% 2px no-repeat; }
-.sw-clusters { background: rgba(245, 196, 0, .3); border: 1px solid var(--ink); }
-.sw-landuse { background: linear-gradient(90deg, #e9d8a6 33%, #f4a3a3 33% 66%, #b2dfb0 66%); }
-.sw-transit { background: radial-gradient(circle, #7048e8 4px, transparent 5px); }
 .mapboxgl-popup-content .zoomto { margin-top: 8px; background: none; border: 0; border-bottom: 3px solid var(--sign); padding: 0; cursor: pointer; font-size: 14px; color: #17191b; }
-@media (max-width: 600px) { .fabric { top: auto; bottom: 12px; left: auto; right: 12px; width: 190px; } .fabric p { display: none; } }

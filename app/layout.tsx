@@ -5,6 +5,8 @@ import "@fontsource/overpass/800.css";
 import "@fontsource/overpass/900.css";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "./globals.css";
+import ThemeSwitch from "@/components/ThemeSwitch";
+import { THEME_BOOT } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: { default: "Street Atlas", template: "%s · Street Atlas" },
@@ -13,7 +15,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body>
         <header className="top">
           <a href="/" className="brand">
@@ -21,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Street Atlas
           </a>
           <p className="tag">Street interventions worldwide, pinned to the street they changed.</p>
+          <ThemeSwitch />
         </header>
         {children}
         <footer className="foot">

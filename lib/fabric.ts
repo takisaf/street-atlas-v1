@@ -1,5 +1,5 @@
 /**
- * Urban fabric: barriers, clusters and crossings for pilot cities.
+ * Urban fabric: edges (barriers), clusters and crossings for pilot cities.
  * Files live in public/fabric/<key>.json and are built by scripts/fabric/.
  */
 
@@ -25,14 +25,14 @@ export const FABRIC_CITIES: FabricCity[] = [
 /** Zoom at which the fabric appears. Below it the globe stays clean. */
 export const FABRIC_MIN_ZOOM = 8.5;
 
-/** Optional layers a user can switch on. Barriers and clusters are on by default. */
-export const FABRIC_TOGGLES = [
-  { key: "barriers", label: "Barriers", on: true },
-  { key: "clusters", label: "Clusters", on: true },
-  { key: "landuse", label: "Land use", on: false },
-  { key: "transit", label: "Transit stops", on: false },
-] as const;
-export type FabricToggle = (typeof FABRIC_TOGGLES)[number]["key"];
+/**
+ * What the background fabric draws. There is no on-screen switch: the fabric is
+ * quiet context under the street pins, not something to browse.
+ * - edges: rail, canals, rivers and motorways that split the city (formerly "barriers")
+ * - clusters: the areas those edges cut the city into
+ * - stops: rail, metro, light rail and tram stops (no buses). Not part of edges. Off for now.
+ */
+export const FABRIC_SHOW = { edges: true, clusters: true, stops: false } as const;
 
 export const cityAt = (lon: number, lat: number) =>
   FABRIC_CITIES.find(({ bounds: [[w, s], [e, n]] }) => lon >= w && lon <= e && lat >= s && lat <= n);

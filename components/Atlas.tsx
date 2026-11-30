@@ -7,21 +7,10 @@ import type { Point } from "geojson";
 type Hit = { properties: Record<string, any>; geometry: Point };
 import { keyDef as baseKeyDef, cityName, type Lens, type Lenses } from "@/lib/taxonomy";
 import type { Place } from "@/lib/types";
-import { FABRIC_CITIES, FABRIC_MIN_ZOOM, FABRIC_TOGGLES, cityAt, contains, type FabricCity, type FabricToggle } from "@/lib/fabric";
+import { FABRIC_CITIES, FABRIC_MIN_ZOOM, FABRIC_SHOW, contains, type FabricCity } from "@/lib/fabric";
+import { isDark, onThemeChange } from "@/lib/theme";
 
-/** Layers each fabric toggle shows or hides. */
-const TOGGLE_LAYERS: Record<FabricToggle, (k: string) => string[]> = {
-  barriers: (k) => [`${k}-barrier`, `${k}-motorway`, `${k}-crossing`],
-  clusters: (k) => [`${k}-open`, `${k}-cluster-fill`, `${k}-cluster-line`, `${k}-label`],
-  landuse: (k) => [`${k}-landuse`],
-  transit: (k) => [`${k}-transit`, `${k}-transit-label`],
-};
-
-const LANDUSE_COLORS = [
-  "residential", "#e9d8a6", "commercial_area", "#f4a3a3", "industrial", "#b8b3c9", "school", "#ffc078",
-  "hospital", "#ffa8a8", "park", "#b2dfb0", "grass", "#cfe8c8", "wood", "#9cc79a", "cemetery", "#c9d9c3",
-  "pitch", "#a9e0c0", "parking", "#dcdcdc", "airport", "#d0d4d8", "#eeeeee",
-];
+const STYLE = { light: "mapbox://styles/mapbox/light-v11", dark: "mapbox://styles/mapbox/dark-v11" };
 
 const bboxOf = (g: { type: string; coordinates: any }): [[number, number], [number, number]] => {
   let w = 180, s = 90, e = -180, n = -90;
@@ -45,12 +34,6 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
   const popup = useRef<Popup | null>(null);
   const [ready, setReady] = useState(false);
   const [zoom, setZoom] = useState(1.4);
-  const [fabricCity, setFabricCity] = useState<FabricCity | null>(null);
-  const [toggles, setToggles] = useState<Record<FabricToggle, boolean>>(
-    Object.fromEntries(FABRIC_TOGGLES.map((t) => [t.key, t.on])) as Record<FabricToggle, boolean>,
-  );
-  const togglesRef = useRef(toggles);
-  togglesRef.current = toggles;
   const placesRef = useRef(places);
   placesRef.current = places;
 
@@ -80,19 +63,22 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [visible, lens, LENSES],
   );
+  const geojsonRef = useRef(geojson);
+  geojsonRef.current = geojson;
 
   /* create the map once */
   useEffect(() => {
     if (!token || !box.current) return;
     let cancelled = false;
+    let stopWatching = () => {};
     (async () => {
       const mapboxgl = (await import("mapbox-gl")).default;
       if (cancelled || !box.current) return;
       mapboxgl.accessToken = token;
-      const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      let dark = isDark();
       const m = new mapboxgl.Map({
         container: box.current,
-        style: dark ? "mapbox://styles/mapbox/dark-v11" : "mapbox://styles/mapbox/light-v11",
+        style: dark ? STYLE.dark : STYLE.light,
         center: [10, 30],
         zoom: 1.4,
         projection: "globe",
@@ -100,23 +86,29 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
       });
       m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
       popup.current = new mapboxgl.Popup({ closeButton: true, offset: 10, maxWidth: "300px" });
-      m.on("load", () => {
-        m.addSource("places", { type: "geojson", data: { type: "FeatureCollection", features: [] }, cluster: true, clusterRadius: 36, clusterMaxZoom: 10 });
+
+      const fabricData: Record<string, any> = {};
+      const ink = () => (dark ? "#eef0f1" : "#17191b");
+      const paper = () => (dark ? "#141618" : "#ffffff");
+
+      /* Pins and pin groups. Re-added after every style change. */
+      const addPins = () => {
+        m.addSource("places", { type: "geojson", data: geojsonRef.current, cluster: true, clusterRadius: 36, clusterMaxZoom: 10 });
         m.addLayer({
           id: "clusters", type: "circle", source: "places", filter: ["has", "point_count"],
-          paint: { "circle-color": dark ? "#eef0f1" : "#17191b", "circle-radius": ["step", ["get", "point_count"], 14, 5, 18, 15, 24], "circle-stroke-width": 3, "circle-stroke-color": "#f5c400" },
+          paint: { "circle-color": ink(), "circle-radius": ["step", ["get", "point_count"], 14, 5, 18, 15, 24], "circle-stroke-width": 3, "circle-stroke-color": "#f5c400" },
         });
         m.addLayer({
           id: "cluster-count", type: "symbol", source: "places", filter: ["has", "point_count"],
           layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 13, "text-font": ["DIN Pro Bold", "Arial Unicode MS Bold"] },
-          paint: { "text-color": dark ? "#17191b" : "#ffffff" },
+          paint: { "text-color": paper() },
         });
         m.addLayer({
           id: "pins", type: "circle", source: "places", filter: ["!", ["has", "point_count"]],
           paint: {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 6, 12, 9],
-            "circle-color": ["case", ["==", ["get", "hollow"], 1], dark ? "#141618" : "#ffffff", ["get", "color"]],
-            "circle-stroke-color": ["case", ["==", ["get", "hollow"], 1], ["get", "color"], dark ? "#141618" : "#ffffff"],
+            "circle-color": ["case", ["==", ["get", "hollow"], 1], paper(), ["get", "color"]],
+            "circle-stroke-color": ["case", ["==", ["get", "hollow"], 1], ["get", "color"], paper()],
             "circle-stroke-width": ["case", ["==", ["get", "hollow"], 1], 3, 2],
           },
         });
@@ -125,6 +117,106 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
           id: "pins-hit", type: "circle", source: "places", filter: ["!", ["has", "point_count"]],
           paint: { "circle-radius": 18, "circle-opacity": 0, "circle-stroke-width": 0 },
         });
+      };
+
+      /* Urban fabric: quiet background context under the pins, hidden on the globe. */
+      const addFabricLayers = (city: FabricCity) => {
+        const data = fabricData[city.key];
+        if (!data || m.getSource(`fab-${city.key}`)) return;
+        const k = city.key, src = `fab-${k}`;
+        const boundary = data.features.find((f: any) => f.properties.kind === "boundary")?.geometry;
+        const within = boundary ? [["within", boundary]] : [];
+        const z = FABRIC_MIN_ZOOM;
+        const show = (on: boolean) => (on ? "visible" : "none") as "visible" | "none";
+        const water = dark ? "#5b8fd6" : "#7fa9e0";
+        m.addSource(src, { type: "geojson", data, promoteId: "cid" });
+        const before = "clusters";
+        m.addLayer({ id: `${k}-open`, type: "fill", source: src, minzoom: z, filter: ["==", ["get", "kind"], "open"], layout: { visibility: show(FABRIC_SHOW.clusters) },
+          paint: { "fill-color": "#6f9e5e", "fill-opacity": 0.07 } }, before);
+        m.addLayer({ id: `${k}-cluster-fill`, type: "fill", source: src, minzoom: z, filter: ["==", ["get", "kind"], "cluster"], layout: { visibility: show(FABRIC_SHOW.clusters) },
+          paint: {
+            "fill-color": "#f5c400",
+            "fill-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.16, ["boolean", ["feature-state", "hover"], false], 0.07, 0],
+          } }, before);
+        m.addLayer({ id: `${k}-cluster-line`, type: "line", source: src, minzoom: z, filter: ["==", ["get", "kind"], "cluster"], layout: { visibility: show(FABRIC_SHOW.clusters), "line-join": "round" },
+          paint: { "line-color": ink(), "line-opacity": 0.12, "line-width": ["interpolate", ["linear"], ["zoom"], z, 0.4, 14, 0.9] } }, before);
+        m.addLayer({ id: `${k}-motorway`, type: "line", source: "composite", "source-layer": "road", minzoom: z,
+          filter: ["all", ["match", ["get", "class"], ["motorway", "trunk"], true, false], ...within] as any,
+          layout: { visibility: show(FABRIC_SHOW.edges), "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": ink(), "line-opacity": 0.14, "line-width": ["interpolate", ["linear"], ["zoom"], z, 1, 12, 2, 16, 4] } }, before);
+        m.addLayer({ id: `${k}-barrier`, type: "line", source: src, minzoom: z, filter: ["==", ["get", "kind"], "barrier"],
+          layout: { visibility: show(FABRIC_SHOW.edges), "line-join": "round", "line-cap": "round" },
+          paint: {
+            "line-color": ["match", ["get", "barrier"], "water", water, ink()],
+            "line-opacity": 0.28,
+            "line-width": ["interpolate", ["linear"], ["zoom"], z, 0.8, 12, 1.6, 16, 2.6],
+          } }, before);
+        m.addLayer({ id: `${k}-crossing`, type: "circle", source: src, minzoom: 14, filter: ["==", ["get", "kind"], "crossing"], layout: { visibility: show(FABRIC_SHOW.edges) },
+          paint: { "circle-radius": 2.5, "circle-color": paper(), "circle-stroke-color": ink(), "circle-stroke-width": 1, "circle-opacity": 0.5, "circle-stroke-opacity": 0.35 } }, before);
+        // Rail, metro, light rail and tram stops (no buses). Separate from edges; off for now (FABRIC_SHOW.stops).
+        m.addLayer({ id: `${k}-stops`, type: "circle", source: "composite", "source-layer": "transit_stop_label", minzoom: 12,
+          filter: ["all", ["match", ["get", "mode"], ["rail", "metro_rail", "light_rail", "tram"], true, false], ...within] as any,
+          layout: { visibility: show(FABRIC_SHOW.stops) },
+          paint: { "circle-radius": 2.5, "circle-color": ink(), "circle-opacity": 0.3 } }, before);
+        m.addLayer({ id: `${k}-label`, type: "symbol", source: src, minzoom: 12, filter: ["==", ["get", "kind"], "label"],
+          layout: { visibility: show(FABRIC_SHOW.clusters), "text-field": ["get", "name"], "text-size": ["interpolate", ["linear"], ["zoom"], 12, 10, 15, 12],
+            "text-font": ["DIN Pro Medium", "Arial Unicode MS Regular"], "text-letter-spacing": 0.06, "text-transform": "uppercase", "text-max-width": 8 },
+          paint: { "text-color": ink(), "text-opacity": 0.28, "text-halo-color": paper(), "text-halo-width": 1 } }, before);
+      };
+
+      /* Click and hover handlers are bound once; Mapbox keeps them across style changes. */
+      const bindFabricHandlers = (city: FabricCity) => {
+        const k = city.key, src = `fab-${k}`, fill = `${k}-cluster-fill`;
+        let hovered: string | number | undefined;
+        let selected: string | number | undefined;
+        m.on("mousemove", fill, (e) => {
+          const id = e.features?.[0]?.id;
+          if (id === hovered) return;
+          if (hovered != null) m.setFeatureState({ source: src, id: hovered }, { hover: false });
+          hovered = id;
+          if (id != null) m.setFeatureState({ source: src, id }, { hover: true });
+        });
+        m.on("mouseleave", fill, () => {
+          if (hovered != null && m.getSource(src)) m.setFeatureState({ source: src, id: hovered }, { hover: false });
+          hovered = undefined;
+        });
+        m.on("click", fill, (e) => {
+          // Pins and pin groups win over the cluster underneath them.
+          const pinHits = m.queryRenderedFeatures(e.point, { layers: ["pins-hit", "clusters"] });
+          if (pinHits.length) return;
+          const f = e.features?.[0];
+          if (!f || f.id == null) return;
+          if (selected != null) m.setFeatureState({ source: src, id: selected }, { selected: false });
+          selected = f.id;
+          m.setFeatureState({ source: src, id: f.id }, { selected: true });
+          const geom = (fabricData[k].features as any[]).find((x) => x.properties.kind === "cluster" && x.properties.cid === f.id)?.geometry;
+          const inside = geom ? placesRef.current.filter((p) => p.lat != null && p.lon != null && contains(geom, p.lon, p.lat)) : [];
+          const props = f.properties as Record<string, any>;
+          const list = inside.length
+            ? `<ul class="pick">${inside.map((p) => `<li><a href="/street/${encodeURIComponent(p.id)}"><i style="background:${esc(keyDef("family", p.family).color)}"></i>${esc(p.place)}</a></li>`).join("")}</ul>`
+            : `<p>No atlas streets in this cluster yet.</p>`;
+          popup.current!
+            .setLngLat(e.lngLat)
+            .setHTML(`<div class="meta">${esc(city.name)} · cluster · ${props.area_km2} km²</div><h3>${esc(props.name)}</h3><div class="meta">Working name · ${inside.length} ${inside.length === 1 ? "street" : "streets"}</div>${list}<button class="open zoomto" type="button">Zoom to cluster</button>`)
+            .addTo(m);
+          const btn = popup.current!.getElement()?.querySelector<HTMLButtonElement>(".zoomto");
+          if (btn && geom) btn.onclick = () => { popup.current!.remove(); m.fitBounds(bboxOf(geom), { padding: 60, duration: 800 }); };
+          popup.current!.once("close", () => {
+            if (selected != null && m.getSource(src)) m.setFeatureState({ source: src, id: selected }, { selected: false });
+            selected = undefined;
+          });
+        });
+        m.on("mouseenter", fill, () => { if (!m.getCanvas().style.cursor) m.getCanvas().style.cursor = "pointer"; });
+        m.on("mouseleave", fill, () => (m.getCanvas().style.cursor = ""));
+      };
+
+      const drawAll = () => {
+        addPins();
+        FABRIC_CITIES.forEach(addFabricLayers);
+      };
+
+      m.on("load", () => {
+        drawAll();
 
         const one = (p: Record<string, string>) =>
           `<div class="meta">${esc(p.city)}, ${esc(p.country)}</div><h3>${esc(p.place)}</h3><p>${esc(p.result)}</p><a class="open" href="/street/${encodeURIComponent(p.id)}">Open street page →</a>`;
@@ -166,107 +258,29 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
           m.on("mouseenter", l, () => (m.getCanvas().style.cursor = "pointer"));
           m.on("mouseleave", l, () => (m.getCanvas().style.cursor = ""));
         }
-        /* Urban fabric for pilot cities, drawn under the pins and hidden on the globe. */
-        const addFabric = async (city: FabricCity) => {
-          const data = await fetch(city.file).then((r) => r.json());
-          if (cancelled) return;
-          const k = city.key, src = `fab-${k}`;
-          const boundary = data.features.find((f: any) => f.properties.kind === "boundary")?.geometry;
-          const within = boundary ? [["within", boundary]] : [];
-          const vis = (t: FabricToggle) => (togglesRef.current[t] ? "visible" : "none");
-          const z = FABRIC_MIN_ZOOM;
-          m.addSource(src, { type: "geojson", data, promoteId: "cid" });
-          const before = "clusters";
-          m.addLayer({ id: `${k}-landuse`, type: "fill", source: "composite", "source-layer": "landuse", minzoom: z,
-            filter: ["all", ...within] as any, layout: { visibility: vis("landuse") },
-            paint: { "fill-color": ["match", ["get", "class"], ...LANDUSE_COLORS] as any, "fill-opacity": 0.55 } }, before);
-          m.addLayer({ id: `${k}-open`, type: "fill", source: src, minzoom: z, filter: ["==", ["get", "kind"], "open"], layout: { visibility: vis("clusters") },
-            paint: { "fill-color": "#6f9e5e", "fill-opacity": ["interpolate", ["linear"], ["zoom"], z, 0.22, 14, 0.1] } }, before);
-          m.addLayer({ id: `${k}-cluster-fill`, type: "fill", source: src, minzoom: z, filter: ["==", ["get", "kind"], "cluster"], layout: { visibility: vis("clusters") },
-            paint: {
-              "fill-color": "#f5c400",
-              "fill-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.34, ["boolean", ["feature-state", "hover"], false], 0.22,
-                ["interpolate", ["linear"], ["zoom"], z, 0.07, 14, 0.02]],
-            } }, before);
-          m.addLayer({ id: `${k}-cluster-line`, type: "line", source: src, minzoom: z, filter: ["==", ["get", "kind"], "cluster"], layout: { visibility: vis("clusters"), "line-join": "round" },
-            paint: { "line-color": dark ? "#eef0f1" : "#17191b", "line-opacity": 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], z, 0.5, 14, 1.4] } }, before);
-          m.addLayer({ id: `${k}-motorway`, type: "line", source: "composite", "source-layer": "road", minzoom: z,
-            filter: ["all", ["match", ["get", "class"], ["motorway", "trunk"], true, false], ...within] as any,
-            layout: { visibility: vis("barriers"), "line-join": "round", "line-cap": "round" },
-            paint: { "line-color": dark ? "#eef0f1" : "#17191b", "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], z, 2, 12, 4, 16, 9] } }, before);
-          m.addLayer({ id: `${k}-barrier`, type: "line", source: src, minzoom: z, filter: ["==", ["get", "kind"], "barrier"],
-            layout: { visibility: vis("barriers"), "line-join": "round", "line-cap": "round" },
-            paint: {
-              "line-color": ["match", ["get", "barrier"], "water", "#2b7de9", dark ? "#eef0f1" : "#17191b"],
-              "line-opacity": 0.85,
-              "line-width": ["interpolate", ["linear"], ["zoom"], z, 1.2, 12, 2.6, 16, 4.5],
-            } }, before);
-          m.addLayer({ id: `${k}-crossing`, type: "circle", source: src, minzoom: 12.5, filter: ["==", ["get", "kind"], "crossing"], layout: { visibility: vis("barriers") },
-            paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12.5, 2.5, 16, 5], "circle-color": dark ? "#141618" : "#ffffff", "circle-stroke-color": dark ? "#eef0f1" : "#17191b", "circle-stroke-width": 1.5 } }, before);
-          m.addLayer({ id: `${k}-transit`, type: "circle", source: "composite", "source-layer": "transit_stop_label", minzoom: 11,
-            filter: ["all", ["match", ["get", "mode"], ["rail", "metro_rail", "light_rail", "tram"], true, false], ...within] as any,
-            layout: { visibility: vis("transit") },
-            paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 3, 16, 6], "circle-color": "#7048e8", "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 } }, before);
-          m.addLayer({ id: `${k}-transit-label`, type: "symbol", source: "composite", "source-layer": "transit_stop_label", minzoom: 13,
-            filter: ["all", ["match", ["get", "mode"], ["rail", "metro_rail", "light_rail", "tram"], true, false], ...within] as any,
-            layout: { visibility: vis("transit"), "text-field": ["get", "name"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top", "text-font": ["DIN Pro Medium", "Arial Unicode MS Regular"] },
-            paint: { "text-color": "#7048e8", "text-halo-color": dark ? "#141618" : "#ffffff", "text-halo-width": 1.2 } }, before);
-          m.addLayer({ id: `${k}-label`, type: "symbol", source: src, minzoom: 11, filter: ["==", ["get", "kind"], "label"],
-            layout: { visibility: vis("clusters"), "text-field": ["get", "name"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 11, 15, 14],
-              "text-font": ["DIN Pro Bold", "Arial Unicode MS Bold"], "text-letter-spacing": 0.04, "text-transform": "uppercase", "text-max-width": 8 },
-            paint: { "text-color": dark ? "#eef0f1" : "#17191b", "text-opacity": 0.6, "text-halo-color": dark ? "#141618" : "#ffffff", "text-halo-width": 1.4 } }, before);
 
-          let hovered: string | number | undefined;
-          let selected: string | number | undefined;
-          const fill = `${k}-cluster-fill`;
-          m.on("mousemove", fill, (e) => {
-            const id = e.features?.[0]?.id;
-            if (id === hovered) return;
-            if (hovered != null) m.setFeatureState({ source: src, id: hovered }, { hover: false });
-            hovered = id;
-            if (id != null) m.setFeatureState({ source: src, id }, { hover: true });
-          });
-          m.on("mouseleave", fill, () => {
-            if (hovered != null) m.setFeatureState({ source: src, id: hovered }, { hover: false });
-            hovered = undefined;
-          });
-          m.on("click", fill, (e) => {
-            // Pins and pin groups win over the cluster underneath them.
-            const pinHits = m.queryRenderedFeatures(e.point, { layers: ["pins-hit", "clusters"] });
-            if (pinHits.length) return;
-            const f = e.features?.[0];
-            if (!f || f.id == null) return;
-            if (selected != null) m.setFeatureState({ source: src, id: selected }, { selected: false });
-            selected = f.id;
-            m.setFeatureState({ source: src, id: f.id }, { selected: true });
-            const geom = (data.features as any[]).find((x) => x.properties.kind === "cluster" && x.properties.cid === f.id)?.geometry;
-            const inside = geom ? placesRef.current.filter((p) => p.lat != null && p.lon != null && contains(geom, p.lon, p.lat)) : [];
-            const props = f.properties as Record<string, any>;
-            const list = inside.length
-              ? `<ul class="pick">${inside.map((p) => `<li><a href="/street/${encodeURIComponent(p.id)}"><i style="background:${esc(keyDef("family", p.family).color)}"></i>${esc(p.place)}</a></li>`).join("")}</ul>`
-              : `<p>No atlas streets in this cluster yet.</p>`;
-            popup.current!
-              .setLngLat(e.lngLat)
-              .setHTML(`<div class="meta">${esc(city.name)} · cluster · ${props.area_km2} km²</div><h3>${esc(props.name)}</h3><div class="meta">Working name · ${inside.length} ${inside.length === 1 ? "street" : "streets"}</div>${list}<button class="open zoomto" type="button">Zoom to cluster</button>`)
-              .addTo(m);
-            const btn = popup.current!.getElement()?.querySelector<HTMLButtonElement>(".zoomto");
-            if (btn && geom) btn.onclick = () => { popup.current!.remove(); m.fitBounds(bboxOf(geom), { padding: 60, duration: 800 }); };
-            popup.current!.once("close", () => {
-              if (selected != null) m.setFeatureState({ source: src, id: selected }, { selected: false });
-              selected = undefined;
-            });
-          });
-          m.on("mouseenter", fill, () => { if (!m.getCanvas().style.cursor) m.getCanvas().style.cursor = "pointer"; });
-          m.on("mouseleave", fill, () => (m.getCanvas().style.cursor = ""));
-        };
-        FABRIC_CITIES.forEach((c) => addFabric(c).catch((err) => console.warn("fabric", c.key, err)));
+        FABRIC_CITIES.forEach((c) =>
+          fetch(c.file)
+            .then((r) => r.json())
+            .then((data) => {
+              if (cancelled) return;
+              fabricData[c.key] = data;
+              if (m.isStyleLoaded()) addFabricLayers(c);
+              bindFabricHandlers(c);
+            })
+            .catch((err) => console.warn("fabric", c.key, err)),
+        );
 
-        const track = () => {
-          setZoom(m.getZoom());
-          const c = m.getCenter();
-          setFabricCity(m.getZoom() >= FABRIC_MIN_ZOOM - 0.5 ? cityAt(c.lng, c.lat) ?? null : null);
-        };
-        m.on("moveend", track);
+        m.on("moveend", () => setZoom(m.getZoom()));
+
+        // Light by default; the header switch flips to dark and the map redraws in the new style.
+        stopWatching = onThemeChange((d) => {
+          if (d === dark) return;
+          dark = d;
+          popup.current?.remove();
+          m.setStyle(dark ? STYLE.dark : STYLE.light);
+          m.once("style.load", drawAll);
+        });
 
         map.current = m;
         setReady(true);
@@ -274,6 +288,7 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
     })();
     return () => {
       cancelled = true;
+      stopWatching();
       map.current?.remove();
       map.current = null;
     };
@@ -281,18 +296,9 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
 
   /* push filtered data whenever lens, filters or search change */
   useEffect(() => {
-    if (!ready || !map.current) return;
-    (map.current.getSource("places") as GeoJSONSource).setData(geojson);
+    const src = map.current?.getSource("places") as GeoJSONSource | undefined;
+    if (ready && src) src.setData(geojson);
   }, [geojson, ready]);
-
-  /* show or hide fabric layers when a toggle changes */
-  useEffect(() => {
-    const m = map.current;
-    if (!ready || !m) return;
-    for (const c of FABRIC_CITIES)
-      for (const t of Object.keys(TOGGLE_LAYERS) as FabricToggle[])
-        for (const id of TOGGLE_LAYERS[t](c.key)) if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", toggles[t] ? "visible" : "none");
-  }, [toggles, ready]);
 
   const flyToCity = (city: string) => {
     const fab = FABRIC_CITIES.find((c) => c.name === city);
@@ -328,17 +334,6 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
             ))}
           </div>
         </div>}
-        {fabricCity && (
-          <div className="fabric" role="group" aria-label={`${fabricCity.name} urban fabric layers`}>
-            <div className="fabric-h"><b>{fabricCity.name}</b><span>Pilot city · urban fabric</span></div>
-            {FABRIC_TOGGLES.map((t) => (
-              <button key={t.key} aria-pressed={toggles[t.key]} onClick={() => setToggles((s) => ({ ...s, [t.key]: !s[t.key] }))}>
-                <i className={`sw sw-${t.key}`} />{t.label}
-              </button>
-            ))}
-            <p>Clusters are areas cut apart by rail, water and large open land. Names are working names. Motorways show but don&apos;t cut clusters yet.</p>
-          </div>
-        )}
         {zoom >= 5 && <div className="legend">
           {Object.entries(LENSES[lens].keys).map(([k, d]) => (
             <button key={k} aria-pressed={!off.has(k)} onClick={() => toggle(k)}>

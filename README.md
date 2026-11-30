@@ -57,14 +57,15 @@ function publish() { SpreadsheetApp.getUi().alert(UrlFetchApp.fetch(SITE + '/api
 
 ## Urban fabric (pilot cities)
 
-From city zoom (about 8.5) the map draws the urban fabric of each pilot city under the street pins. The globe itself stays clean: the colour switch and legend appear only from zoom 5.
+From city zoom (about 8.5) the map draws the urban fabric of each pilot city as quiet background under the street pins. There is no switch for it on screen. What is drawn is set in `FABRIC_SHOW` in `lib/fabric.ts`.
 
 | Layer | Default | What it shows | Source |
 |---|---|---|---|
-| Barriers | On | Rail, canals and rivers as bold lines, motorways and trunk roads, and the crossings (bridges, underpasses) where main streets pass them | `public/fabric/<city>.json`; motorways live from Mapbox Streets |
+| Edges (barriers) | On | Rail, canals and rivers, motorways and trunk roads, and from zoom 14 the crossings (bridges, underpasses) where main streets pass them | `public/fabric/<city>.json`; motorways live from Mapbox Streets |
 | Clusters | On | Areas cut apart by rail, water and large open land (parks, forest, airfields, big industrial sites), with working names | `public/fabric/<city>.json` |
-| Land use | Off | Residential, commercial, industrial, park, school areas | Mapbox Streets `landuse` |
-| Transit stops | Off | Rail, metro, light rail and tram stops | Mapbox Streets `transit_stop_label` |
+| Rail and tram stops | Off | Rail, metro, light rail and tram stops (no buses). Not part of edges | Mapbox Streets `transit_stop_label` |
+
+The site is light by default; the header switch turns on dark mode and remembers the choice in that browser. On phones the layer card (school streets, traffic calming and so on) is hidden.
 
 Click a cluster to see its name, size and the atlas streets inside it. Street pages in a pilot city show their cluster and the other streets in it.
 
