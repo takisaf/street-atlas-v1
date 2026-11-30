@@ -106,3 +106,13 @@ button, input { font: inherit; color: inherit; }
 .related .note { font-size: 13px; color: var(--mute); margin: -6px 0 12px; }
 
 .mapboxgl-popup-content .zoomto { margin-top: 8px; background: none; border: 0; border-bottom: 3px solid var(--sign); padding: 0; cursor: pointer; font-size: 14px; color: #17191b; }
+
+/* policy context (street pages and cluster popups; never on the map) */
+.policy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 2px; }
+.policy-h { font-size: 13px; color: var(--mute); margin-right: 4px; }
+.ptag { font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 4px; text-decoration: none; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; }
+.ptag-speed { border-left: 4px solid #2b7de9; }
+.ptag-scheme { border-left: 4px solid #2f9e44; }
+a.ptag:hover { border-color: var(--ink); }
+.mapboxgl-popup-content .ptags { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+.mapboxgl-popup-content .ptag { background: #f7f8f9; border-color: #dfe2e5; color: #17191b; font-size: 12px; }

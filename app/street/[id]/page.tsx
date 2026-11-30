@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLenses, getPlace, getPlaces } from "@/lib/places";
 import { clusterFor } from "@/lib/fabric-server";
+import { policyFor } from "@/lib/policy-server";
 import { keyDef, cityName, type Lens, type Lenses } from "@/lib/taxonomy";
 import type { Place } from "@/lib/types";
 
@@ -46,6 +47,7 @@ export default async function StreetPage({ params }: Props) {
   const sameCity = all.filter((q) => q.id !== p.id && cityName(q.city) === city);
   const sameLayer = all.filter((q) => q.id !== p.id && q.family === p.family && cityName(q.city) !== city).slice(0, 6);
   const cluster = clusterFor(p, all);
+  const policy = policyFor(p);
   const loc = locatorUrl(p, lenses);
   const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
@@ -75,6 +77,16 @@ export default async function StreetPage({ params }: Props) {
           <div className="crumb"><a href="/">Atlas</a><span>/</span><span>{p.country}</span><span>/</span><span>{p.city}</span></div>
           <h1>{p.place}</h1>
           <div className="chips"><Chip p={p} lens="family" lenses={lenses} /><Chip p={p} lens="status" lenses={lenses} /><Chip p={p} lens="evidence" lenses={lenses} /></div>
+          {policy.length > 0 && (
+            <div className="policy" aria-label="Policy context">
+              <span className="policy-h">Policy context</span>
+              {policy.map((r) => (
+                <a key={r.label} className={`ptag ptag-${r.type}`} href={r.source_url || undefined} target="_blank" rel="noopener" title={[r.detail, r.status, r.source].filter(Boolean).join(" · ")}>
+                  {r.label}{r.status && r.status !== "in force" ? ` (${r.status})` : ""}
+                </a>
+              ))}
+            </div>
+          )}
           <div className="facts">
             <div><b>City</b><span>{p.city}</span></div>
             <div><b>Scope</b><span>{p.scope}</span></div>

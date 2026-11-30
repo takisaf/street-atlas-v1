@@ -9,6 +9,7 @@ import { keyDef as baseKeyDef, cityName, type Lens, type Lenses } from "@/lib/ta
 import type { Place } from "@/lib/types";
 import { FABRIC_CITIES, FABRIC_MIN_ZOOM, FABRIC_SHOW, contains, type FabricCity } from "@/lib/fabric";
 import { isDark, onThemeChange } from "@/lib/theme";
+import { POLICY_FILES, type PolicyFile } from "@/lib/policy";
 
 const STYLE = { light: "mapbox://styles/mapbox/light-v11", dark: "mapbox://styles/mapbox/dark-v11" };
 
@@ -88,6 +89,7 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
       popup.current = new mapboxgl.Popup({ closeButton: true, offset: 10, maxWidth: "300px" });
 
       const fabricData: Record<string, any> = {};
+      const policyData: Record<string, PolicyFile> = {};
       const ink = () => (dark ? "#eef0f1" : "#17191b");
       const paper = () => (dark ? "#141618" : "#ffffff");
 
@@ -192,12 +194,14 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
           const geom = (fabricData[k].features as any[]).find((x) => x.properties.kind === "cluster" && x.properties.cid === f.id)?.geometry;
           const inside = geom ? placesRef.current.filter((p) => p.lat != null && p.lon != null && contains(geom, p.lon, p.lat)) : [];
           const props = f.properties as Record<string, any>;
+          const rules = policyData[k]?.clusters?.[String(f.id)] ?? [];
+          const ptags = rules.length ? `<div class="ptags">${rules.map((r) => `<span class="ptag ptag-${esc(r.type)}">${esc(r.label)}</span>`).join("")}</div>` : "";
           const list = inside.length
             ? `<ul class="pick">${inside.map((p) => `<li><a href="/street/${encodeURIComponent(p.id)}"><i style="background:${esc(keyDef("family", p.family).color)}"></i>${esc(p.place)}</a></li>`).join("")}</ul>`
             : `<p>No atlas streets in this cluster yet.</p>`;
           popup.current!
             .setLngLat(e.lngLat)
-            .setHTML(`<div class="meta">${esc(city.name)} · cluster · ${props.area_km2} km²</div><h3>${esc(props.name)}</h3><div class="meta">Working name · ${inside.length} ${inside.length === 1 ? "street" : "streets"}</div>${list}<button class="open zoomto" type="button">Zoom to cluster</button>`)
+            .setHTML(`<div class="meta">${esc(city.name)} · cluster · ${props.area_km2} km²</div><h3>${esc(props.name)}</h3><div class="meta">Working name · ${inside.length} ${inside.length === 1 ? "street" : "streets"}</div>${ptags}${list}<button class="open zoomto" type="button">Zoom to cluster</button>`)
             .addTo(m);
           const btn = popup.current!.getElement()?.querySelector<HTMLButtonElement>(".zoomto");
           if (btn && geom) btn.onclick = () => { popup.current!.remove(); m.fitBounds(bboxOf(geom), { padding: 60, duration: 800 }); };
@@ -270,6 +274,10 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
             })
             .catch((err) => console.warn("fabric", c.key, err)),
         );
+
+        // Policy is read for cluster popups only; it never draws on the map.
+        for (const [key, file] of Object.entries(POLICY_FILES))
+          fetch(file).then((r) => r.json()).then((d) => { policyData[key] = d; }).catch(() => {});
 
         m.on("moveend", () => setZoom(m.getZoom()));
 

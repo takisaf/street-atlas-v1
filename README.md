@@ -84,6 +84,24 @@ Known gaps in this first build:
 
 To add a city, write its build script, put the output in `public/fabric/`, and add it to `FABRIC_CITIES` in `lib/fabric.ts` (and to `lib/fabric-server.ts` for street pages).
 
+## Policy context (pilot cities)
+
+Policy never draws on the map. It shows as tags on street pages ("Policy context", each linking to its source) and in cluster popups (rules that cover at least a quarter of the cluster, or run 300 m or more through it).
+
+First build covers two types: **speed limits and slow zones**, and **neighbourhood schemes** (Kiezblocks, slow zones, living streets, school streets).
+
+`python3 scripts/policy/build.py berlin` (or `new-york`) reads downloaded files from `scripts/policy/input/<city>/` (not committed) and writes `public/policy/<city>.json`. Missing inputs are skipped, so a city can be built in parts.
+
+| City | File | What it is | Where from |
+|---|---|---|---|
+| New York | `speed_limits.geojson` | Street segments with their speed limit; only below 25 mph is kept | NYC DOT VZV Speed Limits (NYC Open Data) |
+| New York | `slow_zones.geojson` | Neighborhood Slow Zone areas | NYC DOT VZV Neighborhood Slow Zones |
+| Berlin | `osm_speed.geojson` | Streets tagged maxspeed 30 or lower | OpenStreetMap (Overpass) |
+| Berlin | `osm_living_streets.geojson` | Living streets (Spielstraßen) | OpenStreetMap (Overpass) |
+| Both | `schemes.geojson` | Hand-drawn scheme areas, each with `label`, `status`, `source`, `source_url` | District and city decisions |
+
+Policy data stays out of the Sheet and the weekly review: it is rebuilt when a city's sources change.
+
 ## Sheet columns
 
 | Column | Filled by | Notes |
