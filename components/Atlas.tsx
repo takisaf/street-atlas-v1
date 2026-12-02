@@ -9,7 +9,7 @@ import { keyDef as baseKeyDef, cityName, type Lens, type Lenses } from "@/lib/ta
 import type { Place } from "@/lib/types";
 import { FABRIC_CITIES, FABRIC_MIN_ZOOM, FABRIC_SHOW, contains, type FabricCity } from "@/lib/fabric";
 import { isDark, onThemeChange } from "@/lib/theme";
-import { POLICY_FILES, type PolicyFile } from "@/lib/policy";
+import { POLICY_CLUSTER_FILES, type PolicyFile } from "@/lib/policy";
 
 const STYLE = { light: "mapbox://styles/mapbox/light-v11", dark: "mapbox://styles/mapbox/dark-v11" };
 
@@ -89,7 +89,7 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
       popup.current = new mapboxgl.Popup({ closeButton: true, offset: 10, maxWidth: "300px" });
 
       const fabricData: Record<string, any> = {};
-      const policyData: Record<string, PolicyFile> = {};
+      const policyData: Record<string, Pick<PolicyFile, "clusters">> = {};
       const ink = () => (dark ? "#eef0f1" : "#17191b");
       const paper = () => (dark ? "#141618" : "#ffffff");
 
@@ -276,7 +276,7 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
         );
 
         // Policy is read for cluster popups only; it never draws on the map.
-        for (const [key, file] of Object.entries(POLICY_FILES))
+        for (const [key, file] of Object.entries(POLICY_CLUSTER_FILES))
           fetch(file).then((r) => r.json()).then((d) => { policyData[key] = d; }).catch(() => {});
 
         m.on("moveend", () => setZoom(m.getZoom()));

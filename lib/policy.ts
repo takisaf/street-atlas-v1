@@ -32,9 +32,10 @@ export type PolicyFile = {
   clusters: Record<string, { label: string; type: PolicyType; share: number }[]>;
 };
 
-export const POLICY_FILES: Record<string, string> = {
-  berlin: "/policy/berlin.json",
-  "new-york": "/policy/new-york.json",
+/** Per-city cluster summaries, read by the map's cluster popups (the full files are server-only). */
+export const POLICY_CLUSTER_FILES: Record<string, string> = {
+  berlin: "/policy/berlin.clusters.json",
+  "new-york": "/policy/new-york.clusters.json",
 };
 
 /** How close a street must be to a policy line (a street segment with a speed limit) to count as on it. */

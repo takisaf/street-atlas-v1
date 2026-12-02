@@ -35,8 +35,10 @@ def nyc_speed(p):
 
 
 def nyc_slow_zone(p):
-    name = p.get("name") or p.get("zone_name") or ""
-    return {"type": "speed", "label": "Neighborhood Slow Zone (20 mph)", "detail": name.strip() or None, "status": "in force"}
+    name = (p.get("name") or p.get("zone_name") or "").strip()
+    year = str(p.get("year") or "").strip()
+    detail = " · ".join(x for x in [name, f"since {year}" if year else ""] if x)
+    return {"type": "scheme", "label": "Neighborhood Slow Zone", "detail": detail or None, "status": "in force"}
 
 
 def osm_speed(p):
@@ -105,6 +107,8 @@ def main(city):
     data = {"city": cfg["name"], "updated": date.today().isoformat(), "features": out, "clusters": clusters}
     dest = ROOT / "public/policy" / f"{city}.json"
     dest.write_text(json.dumps(data, separators=(",", ":")))
+    # Small file for the map's cluster popups, so the browser never loads the full street data.
+    (ROOT / "public/policy" / f"{city}.clusters.json").write_text(json.dumps({"city": cfg["name"], "clusters": clusters}, separators=(",", ":")))
     print(f"{cfg['name']}: {len(out)} policy features, {len(clusters)} clusters tagged, {dest.stat().st_size / 1024:.0f} KB")
     if missing:
         print("Not found (skipped):", ", ".join(missing))
