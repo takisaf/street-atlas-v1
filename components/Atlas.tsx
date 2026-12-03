@@ -167,7 +167,12 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
       };
 
       /* Click and hover handlers are bound once; Mapbox keeps them across style changes. */
+      /* Touch screens (phones, tablets): clusters are look-only background, so every tap goes to pins.
+         Desktop with a mouse keeps hover and click on clusters. */
+      const touchOnly = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
       const bindFabricHandlers = (city: FabricCity) => {
+        if (touchOnly) return;
         const k = city.key, src = `fab-${k}`, fill = `${k}-cluster-fill`;
         let hovered: string | number | undefined;
         let selected: string | number | undefined;
