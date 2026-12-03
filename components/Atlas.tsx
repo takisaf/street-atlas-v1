@@ -29,7 +29,6 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
   const keyDef = (l: Lens, k: string) => baseKeyDef(l, k, LENSES);
   const [lens, setLens] = useState<Lens>("family");
   const [off, setOff] = useState<Set<string>>(new Set());
-  const [query, setQuery] = useState("");
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapboxMap | null>(null);
   const popup = useRef<Popup | null>(null);
@@ -39,13 +38,8 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
   placesRef.current = places;
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return places.filter(
-      (p) =>
-        !off.has((p as Record<string, any>)[lens]) &&
-        (!q || [p.place, p.city, p.country, ...p.records.map((r) => r.result + " " + r.type)].join(" ").toLowerCase().includes(q)),
-    );
-  }, [places, lens, off, query]);
+    return places.filter((p) => !off.has((p as Record<string, any>)[lens]));
+  }, [places, lens, off]);
 
   const geojson = useMemo(
     () => ({
@@ -325,11 +319,18 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
     map.current.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 80, maxZoom: 13, duration: 900 });
   };
 
-  const groups = useMemo(() => {
-    const g = new Map<string, Place[]>();
-    for (const p of visible) g.set(cityName(p.city), [...(g.get(cityName(p.city)) ?? []), p]);
-    return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  }, [visible]);
+  /** Cities that have at least one pinned street, for the search box. */
+  const cities = useMemo(() => {
+    const g = new Map<string, { city: string; country: string; n: number }>();
+    for (const p of places) {
+      if (p.lat == null) continue;
+      const c = cityName(p.city);
+      const e = g.get(c) ?? { city: c, country: p.country, n: 0 };
+      e.n++;
+      g.set(c, e);
+    }
+    return [...g.values()].sort((x, y) => y.n - x.n || x.city.localeCompare(y.city));
+  }, [places]);
 
   const switchLens = (l: Lens) => { setLens(l); setOff(new Set()); };
   const toggle = (k: string) => setOff((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
@@ -338,7 +339,8 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
     <main className="atlas">
       <section className="plate" aria-label="Map">
         <div className="map" ref={box} />
-        {!token && <div className="notoken">Add NEXT_PUBLIC_MAPBOX_TOKEN to show the map. The index on the right works without it.</div>}
+        {token && <CitySearch cities={cities} onPick={flyToCity} />}
+        {!token && <div className="notoken">Add NEXT_PUBLIC_MAPBOX_TOKEN to show the map.</div>}
         {zoom >= 5 && <div className="tools">
           <div className="seg" role="group" aria-label="Colour pins by">
             <span>Colour by</span>
@@ -357,33 +359,77 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
           ))}
         </div>}
       </section>
-      <aside className="side" aria-label="Index by city">
-        <div className="search">
-          <input type="search" placeholder="Search a city, street or result" aria-label="Search the index" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
-        <div className="index">
-          {groups.length === 0 && <p className="empty">Nothing matches. Clear the search or switch layers back on.</p>}
-          {groups.map(([city, ps]) => (
-            <div className="city" key={city}>
-              <button onClick={() => flyToCity(city)}>{city} <span>{ps[0].country} · {ps.length}</span></button>
-              <ul>
-                {ps.map((p) => {
-                  const d = keyDef(lens, (p as Record<string, any>)[lens]);
-                  return (
-                    <li key={p.id}>
-                      <a href={`/street/${p.id}`}>
-                        <i className={`dot ${d.hollow ? "" : "fill"}`} style={{ "--c": d.color } as React.CSSProperties} />
-                        <span className="t">{p.place}</span>
-                        <span className="s">{p.lat == null ? "no pin" : p.scope}</span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </aside>
     </main>
+  );
+}
+
+/** Accent- and case-insensitive, so "munchen" finds München. */
+const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/**
+ * City search over the map: only cities in the atlas, so every pick lands on streets.
+ * On phones it starts as an icon and opens on tap.
+ */
+function CitySearch({ cities, onPick }: { cities: { city: string; country: string; n: number }[]; onPick: (city: string) => void }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  const term = fold(q.trim());
+  const matches = term
+    ? cities.filter((c) => fold(c.city).startsWith(term) || fold(c.city).includes(" " + term) || fold(c.country).startsWith(term)).slice(0, 6)
+    : [];
+
+  useEffect(() => {
+    const close = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
+
+  const pick = (c: { city: string }) => {
+    onPick(c.city);
+    setQ("");
+    setOpen(false);
+    input.current?.blur();
+  };
+
+  return (
+    <div className={`citysearch${open ? " is-open" : ""}`} ref={wrap}>
+      <button className="cs-icon" type="button" aria-label="Search a city" onClick={() => { setOpen(true); setTimeout(() => input.current?.focus(), 0); }}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+      </button>
+      <input
+        ref={input}
+        type="search"
+        placeholder="Search a city"
+        aria-label="Search a city in the atlas"
+        role="combobox"
+        aria-expanded={open && term.length > 0}
+        aria-controls="cs-list"
+        autoComplete="off"
+        value={q}
+        onFocus={() => setOpen(true)}
+        onChange={(e) => { setQ(e.target.value); setActive(0); setOpen(true); }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, matches.length - 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+          else if (e.key === "Enter" && matches[active]) { e.preventDefault(); pick(matches[active]); }
+          else if (e.key === "Escape") { setQ(""); setOpen(false); input.current?.blur(); }
+        }}
+      />
+      {open && term && (
+        <ul id="cs-list" role="listbox" className="cs-list">
+          {matches.length ? matches.map((c, i) => (
+            <li key={c.city} role="option" aria-selected={i === active}>
+              <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => pick(c)} onMouseEnter={() => setActive(i)}>
+                <b>{c.city}</b><span>{`${c.country} · ${c.n} ${c.n === 1 ? "street" : "streets"}`}</span>
+              </button>
+            </li>
+          )) : <li className="cs-none">Not in the atlas yet</li>}
+        </ul>
+      )}
+    </div>
   );
 }
