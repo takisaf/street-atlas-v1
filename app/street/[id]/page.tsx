@@ -4,7 +4,9 @@ import { getLenses, getPlace, getPlaces } from "@/lib/places";
 import { clusterFor } from "@/lib/fabric-server";
 import { policyFor } from "@/lib/policy-server";
 import { keyDef, cityName, type Lens, type Lenses } from "@/lib/taxonomy";
-import type { Place } from "@/lib/types";
+import type { Grade, Place } from "@/lib/types";
+import { citySlug } from "@/lib/lists";
+import { fieldLabel, GRADE_HELP, resultLine, sortFacts, span, streetUrl, toJsonLd, verifiedDate, LICENSE } from "@/lib/record";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -22,12 +24,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${p.place}, ${cityName(p.city)}`,
     description: p.hook ?? p.records.at(-1)?.result,
     openGraph: p.photo ? { images: [p.photo.url] } : undefined,
+    alternates: { canonical: streetUrl(p), types: { "text/markdown": `${streetUrl(p)}.md` } },
   };
 }
 
 function Chip({ p, lens, lenses }: { p: Place; lens: Lens; lenses: Lenses }) {
   const d = keyDef(lens, (p as Record<string, any>)[lens], lenses);
   return <span className="chip"><i style={{ "--c": d.color } as React.CSSProperties} />{d.label}</span>;
+}
+
+function GradeTag({ g }: { g: Grade }) {
+  return <span className={`grade grade-${g.toLowerCase().replace(/\s+/g, "-")}`} title={GRADE_HELP[g]}>{g}</span>;
 }
 
 function locatorUrl(p: Place, lenses: Lenses) {
@@ -60,6 +67,7 @@ export default async function StreetPage({ params }: Props) {
 
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toJsonLd(p, lenses)).replace(/</g, "\\u003c") }} />
       <figure className="hero" style={{ margin: 0 }}>
         {p.photo ? (
           <>
@@ -74,7 +82,7 @@ export default async function StreetPage({ params }: Props) {
 
       <section className="sheethead">
         <div>
-          <div className="crumb"><a href="/">Atlas</a><span>/</span><span>{p.country}</span><span>/</span><span>{p.city}</span></div>
+          <div className="crumb"><a href="/">Atlas</a><span>/</span><span>{p.country}</span><span>/</span><a href={`/cities/${citySlug(p.city)}`}>{p.city}</a><span>/</span><a href={`/layers/${p.family}`}>{keyDef("family", p.family, lenses).label}</a></div>
           <h1>{p.place}</h1>
           <div className="chips"><Chip p={p} lens="family" lenses={lenses} /><Chip p={p} lens="status" lenses={lenses} /><Chip p={p} lens="evidence" lenses={lenses} /></div>
           {policy.length > 0 && (
@@ -106,6 +114,54 @@ export default async function StreetPage({ params }: Props) {
       <section className="body">
         <div>
           {p.hook && <p className="lede">{p.hook}</p>}
+
+          {(p.results?.length ?? 0) > 0 && (
+            <section className="results" aria-labelledby="results-h">
+              <h2 id="results-h">Results</h2>
+              <div className="tablewrap">
+                <table className="data">
+                  <thead><tr><th>What was measured</th><th>Result</th><th>Period</th><th>Grade</th></tr></thead>
+                  <tbody>
+                    {p.results!.map((r, i) => (
+                      <tr key={i}>
+                        <td>{r.metric}{r.measuredBy && <div className="sub">{[r.measuredBy, r.method].filter(Boolean).join("\u00a0·\u00a0")}</div>}</td>
+                        <td className="num">{resultLine(r)}{r.notes && <div className="sub">{r.notes}</div>}</td>
+                        <td className="sub">{r.period}</td>
+                        <td><GradeTag g={r.grade} />{r.source && <div><a className="src" href={r.source} target="_blank" rel="noopener">{host(r.source)}</a></div>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {(p.facts?.length ?? 0) > 0 && (
+            <section className="facts-sheet" aria-labelledby="facts-h">
+              <h2 id="facts-h">Street facts</h2>
+              <div className="tablewrap">
+                <table className="data">
+                  <tbody>
+                    {sortFacts(p.facts!).map((f, i) => (
+                      <tr key={i}>
+                        <th scope="row">{fieldLabel(f.field)}</th>
+                        <td>{f.grade === "Not found" ? <span className="sub">Not found</span> : span(f.before, f.after, f.unit)}{f.notes && <div className="sub">{f.notes}</div>}</td>
+                        <td><GradeTag g={f.grade} />{f.source && <div><a className="src" href={f.source} target="_blank" rel="noopener">{host(f.source)}</a></div>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {((p.results?.length ?? 0) > 0 || (p.facts?.length ?? 0) > 0) && (
+            <p className="sub gradenote">
+              Grades: {(Object.keys(GRADE_HELP) as Grade[]).map((g, i) => <span key={g}>{i ? " · " : ""}<b>{g}</b> {GRADE_HELP[g].charAt(0).toLowerCase() + GRADE_HELP[g].slice(1)}</span>)}.
+              {verifiedDate(p) && <> Last verified {verifiedDate(p)}.</>} <a href={`/street/${p.id}.md`}>Plain text version</a>.
+            </p>
+          )}
+
           <h2>Street record</h2>
           {[...p.records].reverse().map((r, i) => (
             <article className="rec" key={i}>

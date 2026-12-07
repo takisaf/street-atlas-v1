@@ -8,6 +8,37 @@ export type AtlasRecord = {
 
 export type Photo = { url: string; credit: string; source: string };
 
+/** How solid a figure is. Shown on every figure, on the page and in the data. */
+export type Grade = "Measured" | "City data" | "Observed" | "Estimated" | "Not found";
+
+/** One measured result (Sheet tab "Evidence"). A street can have several. */
+export type Result = {
+  metric: string;
+  unit: string;
+  before: string;
+  after: string;
+  change: string;
+  period: string;
+  method: string;
+  measuredBy: string;
+  grade: Grade;
+  source: string;
+  verified: string;
+  notes: string;
+};
+
+/** One street fact (Sheet tab "Spec"): dimensions, curb, traffic, cost, process. */
+export type Fact = {
+  field: string;
+  before: string;
+  after: string;
+  unit: string;
+  grade: Grade;
+  source: string;
+  verified: string;
+  notes: string;
+};
+
 export type Place = {
   id: string;
   place: string;
@@ -23,4 +54,8 @@ export type Place = {
   hook?: string;
   records: AtlasRecord[];
   photo?: Photo;
+  /** Measured results, from the Evidence tab */
+  results?: Result[];
+  /** Street facts, from the Spec tab */
+  facts?: Fact[];
 };

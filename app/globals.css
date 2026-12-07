@@ -122,3 +122,33 @@ button, input { font: inherit; color: inherit; }
 a.ptag:hover { border-color: var(--ink); }
 .mapboxgl-popup-content .ptags { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
 .mapboxgl-popup-content .ptag { background: #f7f8f9; border-color: #dfe2e5; color: #17191b; font-size: 12px; }
+
+/* results and street facts: every figure carries its grade */
+.results, .facts-sheet { margin: 0 0 32px; }
+.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.data { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.data th, table.data td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+table.data thead th { font-size: 13px; color: var(--mute); font-weight: 600; }
+table.data tbody th { font-weight: 600; width: 34%; }
+table.data td.num { font-weight: 700; }
+table.data .sub, .sub { font-size: 13px; font-weight: 400; color: var(--mute); margin-top: 2px; }
+.grade { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid; }
+.grade-measured { color: #0b7a52; border-color: #0b7a52; }
+.grade-city-data { color: #2b6cd4; border-color: #2b6cd4; }
+.grade-observed { color: #7048e8; border-color: #7048e8; }
+.grade-estimated { color: #b7791f; border-color: #b7791f; }
+.grade-not-found { color: var(--mute); border-color: var(--line); }
+:root[data-theme="dark"] .grade-measured { color: #4fd1a5; border-color: #4fd1a5; }
+:root[data-theme="dark"] .grade-city-data { color: #7fb0ff; border-color: #7fb0ff; }
+:root[data-theme="dark"] .grade-observed { color: #b5a3ff; border-color: #b5a3ff; }
+:root[data-theme="dark"] .grade-estimated { color: #f0b85a; border-color: #f0b85a; }
+a.src { font-size: 12px; color: var(--mute); }
+.gradenote { margin: -16px 0 32px; line-height: 1.6; }
+@media (max-width: 600px) { table.data { font-size: 14px; } table.data thead { display: none; } table.data tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); } table.data th, table.data td { display: block; border: 0; padding: 2px 0; width: auto; } table.data td.num { font-size: 16px; } }
+
+/* list pages: /layers/<layer>, /cities/<city> */
+.listpage { max-width: 1100px; margin: 0 auto; padding: 32px 16px 48px; }
+.listpage h1 { font-size: clamp(32px, 5vw, 48px); margin: 8px 0 12px; }
+.listpage .lede { border-left: 0; padding-left: 0; font-size: 20px; margin-bottom: 8px; }
+.listpage .sub { margin-bottom: 24px; }
+.foot p + p { margin-top: 6px; }

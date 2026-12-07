@@ -102,6 +102,19 @@ First build covers two types: **speed limits and slow zones**, and **neighbourho
 
 Policy data stays out of the Sheet and the weekly review: it is rebuilt when a city's sources change.
 
+## Results, street facts and the agent layer
+
+Two more Sheet tabs feed each street page, one row per figure:
+
+- **Evidence**: `id, metric, unit, before, after, change, period, method, measured_by, grade, source_url, verified_date, notes`
+- **Spec**: `id, field, before, after, unit, grade, source_url, verified_date, notes` (fields such as `lane_width`, `parking_spaces_removed`, `cost`, `legal_instrument`; labels in `lib/record.ts`)
+
+`grade` is one of **Measured**, **City data**, **Observed**, **Estimated**, **Not found**. A missing figure is a row graded Not found, never a guess.
+
+Every street record is published three ways from `lib/record.ts`: the page, JSON-LD in the page head, and Markdown at `/street/<id>.md`. Also served: `/llms.txt`, `/sitemap.xml`, `/robots.txt` (AI crawlers allowed), and list pages `/layers/<layer>` and `/cities/<city>`. Set `SITE_URL` in Vercel when the custom domain is connected.
+
+Licence: records CC BY 4.0, except OpenStreetMap fields (ODbL) and photos, which keep their own licences.
+
 ## Sheet columns
 
 `hook`: one short line per street, saying what they did, with no outcome or figures (for example "Dumbo turned a parking lane into a public plaza."). Shown in the map popup and above the street record. Only the first filled row of a street is used. Empty: the page shows no lead line and the popup falls back to the latest result.

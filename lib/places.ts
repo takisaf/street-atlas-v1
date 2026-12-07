@@ -1,8 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import seed from "@/data/seed.json";
-import { readRows, readCategories, sheetConfigured, type Row } from "./google";
+import { readRows, readCategories, readTab, sheetConfigured, type Row } from "./google";
 import { LENSES, type Lens, type Lenses } from "./taxonomy";
-import type { Place } from "./types";
+import type { Fact, Grade, Place, Result } from "./types";
 
 /**
  * The photo rule: on the live site a place appears only when it is approved AND has a photo.
@@ -39,10 +40,38 @@ function fromRows(rows: Row[]): Place[] {
   });
 }
 
-export async function getPlaces(): Promise<Place[]> {
+const GRADES: Grade[] = ["Measured", "City data", "Observed", "Estimated", "Not found"];
+const grade = (s: string): Grade => GRADES.find((g) => g.toLowerCase() === s.trim().toLowerCase()) ?? "Not found";
+
+function attach(places: Place[], evidence: Record<string, string>[], spec: Record<string, string>[]) {
+  const results = new Map<string, Result[]>();
+  for (const r of evidence) {
+    if (!r.metric) continue;
+    results.set(r.id, [...(results.get(r.id) ?? []), {
+      metric: r.metric, unit: r.unit, before: r.before, after: r.after, change: r.change, period: r.period,
+      method: r.method, measuredBy: r.measured_by, grade: grade(r.grade), source: r.source_url, verified: r.verified_date, notes: r.notes,
+    }]);
+  }
+  const facts = new Map<string, Fact[]>();
+  for (const r of spec) {
+    if (!r.field) continue;
+    facts.set(r.id, [...(facts.get(r.id) ?? []), {
+      field: r.field, before: r.before, after: r.after, unit: r.unit, grade: grade(r.grade), source: r.source_url, verified: r.verified_date, notes: r.notes,
+    }]);
+  }
+  for (const p of places) {
+    p.results = results.get(p.id) ?? [];
+    p.facts = facts.get(p.id) ?? [];
+  }
+}
+
+/** Cached per request: the page, its metadata and its JSON-LD all read the Sheet once. */
+export const getPlaces = cache(async (): Promise<Place[]> => {
   let places: (Place & { review?: string })[];
   if (sheetConfigured()) {
-    places = fromRows(await readRows());
+    const [rows, evidence, spec] = await Promise.all([readRows(), readTab("Evidence"), readTab("Spec")]);
+    places = fromRows(rows);
+    attach(places, evidence, spec);
   } else {
     places = seed as Place[];
   }
@@ -54,7 +83,7 @@ export async function getPlaces(): Promise<Place[]> {
     places = places.filter((p) => p.review !== "rejected");
   }
   return places.sort((a, b) => a.city.localeCompare(b.city) || a.place.localeCompare(b.place));
-}
+});
 
 export async function getPlace(id: string) {
   return (await getPlaces()).find((p) => p.id === id);

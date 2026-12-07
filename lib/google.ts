@@ -126,3 +126,22 @@ export async function readCategories(): Promise<{ group: string; key: string; na
       hollow: (r[6] ?? "").trim().toLowerCase() === "hollow",
     }));
 }
+
+/**
+ * Read any tab as records keyed by its header row (lower-cased). Used for the Evidence and Spec tabs.
+ * A missing tab returns [] so the site still builds before the tab exists.
+ */
+export async function readTab(name: string): Promise<Record<string, string>[]> {
+  const sheets = google.sheets({ version: "v4", auth: auth() });
+  try {
+    const res = await sheets.spreadsheets.values.get({ spreadsheetId: process.env.GOOGLE_SHEET_ID!, range: `${name}!A1:Z` });
+    const [header = [], ...body] = (res.data.values ?? []) as string[][];
+    const keys = header.map((h) => String(h).trim().toLowerCase());
+    return body
+      .map((cells) => Object.fromEntries(keys.map((k, j) => [k, String(cells[j] ?? "").trim()])))
+      .filter((r) => r.id);
+  } catch (e: any) {
+    if (String(e?.message ?? "").includes("Unable to parse range")) return [];
+    throw e;
+  }
+}

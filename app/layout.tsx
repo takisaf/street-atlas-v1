@@ -30,7 +30,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         {children}
         <footer className="foot">
-          <p>Results are as reported by each source. Photos belong to their credited owners.</p>
+          <p>Results are as reported by each source, and every figure carries a grade. Photos belong to their credited owners.</p>
+          <p>
+            Street Atlas records are licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, except fields marked as OpenStreetMap (ODbL) and photos, which keep their own licences. Please credit &ldquo;Street Atlas&rdquo;.
+            {" "}<a href="/llms.txt">For AI agents</a>
+          </p>
         </footer>
       </body>
     </html>
