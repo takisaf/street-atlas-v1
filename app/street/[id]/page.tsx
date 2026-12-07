@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   return {
     title: `${p.place}, ${cityName(p.city)}`,
-    description: p.records.at(-1)?.result,
+    description: p.hook ?? p.records.at(-1)?.result,
     openGraph: p.photo ? { images: [p.photo.url] } : undefined,
   };
 }
@@ -105,7 +105,7 @@ export default async function StreetPage({ params }: Props) {
 
       <section className="body">
         <div>
-          {p.records.at(-1)?.result && <p className="lede">{p.records.at(-1)!.result}</p>}
+          {p.hook && <p className="lede">{p.hook}</p>}
           <h2>Street record</h2>
           {[...p.records].reverse().map((r, i) => (
             <article className="rec" key={i}>

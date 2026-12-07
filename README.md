@@ -104,6 +104,9 @@ Policy data stays out of the Sheet and the weekly review: it is rebuilt when a c
 
 ## Sheet columns
 
+`hook`: one short line per street, saying what they did, with no outcome or figures (for example "Dumbo turned a parking lane into a public plaza."). Shown in the map popup and above the street record. Only the first filled row of a street is used. Empty: the page shows no lead line and the popup falls back to the latest result.
+
+
 | Column | Filled by | Notes |
 |---|---|---|
 | id | Street Scout | Lowercase slug, e.g. `bologna-trento-trieste`. Same id = same street. |

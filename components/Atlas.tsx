@@ -51,7 +51,7 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
           return {
             type: "Feature" as const,
             geometry: { type: "Point" as const, coordinates: [p.lon!, p.lat!] },
-            properties: { id: p.id, place: p.place, city: p.city, country: p.country, color: d.color, hollow: d.hollow ? 1 : 0, result: p.records.at(-1)?.result ?? "" },
+            properties: { id: p.id, place: p.place, city: p.city, country: p.country, color: d.color, hollow: d.hollow ? 1 : 0, result: p.hook ?? p.records.at(-1)?.result ?? "" },
           };
         }),
     }),

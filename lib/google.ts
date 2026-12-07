@@ -21,7 +21,7 @@ export const sheetConfigured = () => Boolean(process.env.GOOGLE_SHEET_ID && proc
 export const COLUMNS = [
   "id", "street", "city", "country", "lat", "lon", "scope", "layer", "status", "evidence",
   "type", "serves", "result", "source_url", "date_found", "review", "photo_status",
-  "drive_folder_id", "photo_url", "photo_credit", "photo_drive_file", "notes",
+  "drive_folder_id", "photo_url", "photo_credit", "photo_drive_file", "notes", "hook",
 ] as const;
 export type Column = (typeof COLUMNS)[number];
 export type Row = Record<Column, string> & { _row: number };

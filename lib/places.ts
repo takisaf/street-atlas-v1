@@ -29,6 +29,7 @@ function fromRows(rows: Row[]): Place[] {
       status: first.status,
       evidence: first.evidence,
       review: group.some((r) => r.review === "approved") ? "approved" : first.review,
+      hook: group.map((r) => (r.hook ?? "").trim()).find(Boolean) || undefined,
       records: group
         .filter((r) => r.review !== "rejected")
         .map((r) => ({ date: r.date_found, type: r.type, serves: r.serves, result: r.result, link: r.source_url }))

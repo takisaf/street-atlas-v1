@@ -19,6 +19,8 @@ export type Place = {
   family: string;
   status: string;
   evidence: string;
+  /** One-line hook: what they did, no outcome. Shown in the map popup and above the street record. */
+  hook?: string;
   records: AtlasRecord[];
   photo?: Photo;
 };
