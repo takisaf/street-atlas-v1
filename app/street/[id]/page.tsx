@@ -105,6 +105,7 @@ export default async function StreetPage({ params }: Props) {
 
       <section className="body">
         <div>
+          {p.records.at(-1)?.result && <p className="lede">{p.records.at(-1)!.result}</p>}
           <h2>Street record</h2>
           {[...p.records].reverse().map((r, i) => (
             <article className="rec" key={i}>
