@@ -4,6 +4,7 @@ import { put, del } from "@vercel/blob";
 import sharp from "sharp";
 import { readRows, writeCells, listFolder, downloadFile, type CellUpdate } from "@/lib/google";
 import { authorized, firstPerId } from "@/lib/cron";
+import { clearSheetCache } from "@/lib/places";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -67,6 +68,7 @@ export async function GET(req: NextRequest) {
   }
 
   await writeCells(updates);
+  clearSheetCache();
   revalidatePath("/", "layout");
   return NextResponse.json({ uploads, report });
 }
