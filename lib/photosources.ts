@@ -4,27 +4,29 @@ import { parse } from "node-html-parser";
  * Finds photo candidates for a street, in order of preference:
  *   1. the source page itself, but only when it is a city or agency site (news photos belong to the publisher)
  *   2. Wikimedia Commons, by street name and city, then by location
- *   3. Flickr, by street name and city, then by location (only when FLICKR_API_KEY is set)
+ *   3. Mapillary street-level photos taken at the street (only when MAPILLARY_TOKEN is set), CC BY-SA 4.0
+ *   4. Flickr, by street name and city, then by location (only when FLICKR_API_KEY is set)
  * Only licences that allow reuse on a public site are kept: CC0, public domain, CC BY, CC BY-SA.
  */
 
 export type Candidate = {
   imageUrl: string; // what gets downloaded
+  reviewUrl: string; // the link you open to review it; also what rejected.txt remembers (stable, unlike signed image links)
   pageUrl: string; // where a person can check the photo and its licence
   credit: string; // "Author / Site, Licence", shown under the photo
-  from: "source" | "commons" | "flickr";
+  from: "source" | "commons" | "mapillary" | "flickr";
 };
 
 export type Street = { street: string; city: string; lat: string; lon: string; source_url: string };
 
 const UA = "StreetAtlasBot/1.0 (https://github.com/takisaf/street-atlas-v1)";
 
-async function get(url: string) {
-  return fetch(url, { headers: { "user-agent": UA, accept: "*/*" }, redirect: "follow", signal: AbortSignal.timeout(15000) });
+async function get(url: string, headers: Record<string, string> = {}) {
+  return fetch(url, { headers: { "user-agent": UA, accept: "*/*", ...headers }, redirect: "follow", signal: AbortSignal.timeout(15000) });
 }
 
-async function getJson(url: string): Promise<any> {
-  const res = await get(url);
+async function getJson(url: string, headers: Record<string, string> = {}): Promise<any> {
+  const res = await get(url, headers);
   if (!res.ok) throw new Error(`${new URL(url).hostname} returned ${res.status}`);
   return res.json();
 }
@@ -66,7 +68,7 @@ async function fromSourcePage(pageUrl: string): Promise<Candidate[]> {
     if (urls.size >= 6) break;
   }
   const site = host.replace(/^www\./, "");
-  return [...urls].map((imageUrl) => ({ imageUrl, pageUrl, credit: `${site} (source page)`, from: "source" as const }));
+  return [...urls].map((imageUrl) => ({ imageUrl, reviewUrl: imageUrl, pageUrl, credit: `${site} (source page)`, from: "source" as const }));
 }
 
 /* ---------------- 2. Wikimedia Commons ---------------- */
@@ -98,8 +100,10 @@ async function commonsPages(params: Record<string, string>): Promise<Candidate[]
     const licence = strip(md.LicenseShortName?.value ?? "");
     if (!licenceOk(licence)) continue;
     const author = strip(md.Artist?.value ?? "") || "Unknown author";
+    const imageUrl = info.thumburl || info.url;
     out.push({
-      imageUrl: info.thumburl || info.url,
+      imageUrl,
+      reviewUrl: imageUrl,
       pageUrl: info.descriptionurl,
       credit: `${author.slice(0, 80)} / Wikimedia Commons, ${licence}`,
       from: "commons",
@@ -135,7 +139,41 @@ async function fromCommons(s: Street): Promise<Candidate[]> {
   return out;
 }
 
-/* ---------------- 3. Flickr ---------------- */
+/* ---------------- 3. Mapillary ---------------- */
+
+const BOX = 0.0015; // about 150 m each way
+
+async function fromMapillary(s: Street): Promise<Candidate[]> {
+  const token = process.env.MAPILLARY_TOKEN;
+  const lat = Number(s.lat), lon = Number(s.lon);
+  if (!token || !Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) return [];
+  const q = new URLSearchParams({
+    fields: "id,thumb_2048_url,captured_at,creator,is_pano,computed_geometry,geometry",
+    bbox: [lon - BOX, lat - BOX, lon + BOX, lat + BOX].map((n) => n.toFixed(6)).join(","),
+    limit: "200",
+  });
+  const data = await getJson(`https://graph.mapillary.com/images?${q}`, { authorization: `OAuth ${token}` });
+  const dist = (img: any) => {
+    const [x, y] = (img.computed_geometry ?? img.geometry)?.coordinates ?? [lon, lat];
+    return Math.hypot((x - lon) * Math.cos((lat * Math.PI) / 180), y - lat);
+  };
+  return ((data?.data ?? []) as any[])
+    .filter((img) => img.thumb_2048_url && !img.is_pano) // 360 photos look distorted as a flat cover
+    .sort((a, b) => dist(a) - dist(b) || (b.captured_at ?? 0) - (a.captured_at ?? 0)) // closest first, then newest
+    .slice(0, 5)
+    .map((img) => {
+      const pageUrl = `https://www.mapillary.com/app/?pKey=${img.id}`;
+      return {
+        imageUrl: img.thumb_2048_url,
+        reviewUrl: pageUrl,
+        pageUrl,
+        credit: `${(img.creator?.username || "Unknown author").slice(0, 80)} / Mapillary, CC BY-SA 4.0`,
+        from: "mapillary" as const,
+      };
+    });
+}
+
+/* ---------------- 4. Flickr ---------------- */
 
 const FLICKR_LICENCES: Record<string, string> = {
   "4": "CC BY 2.0",
@@ -165,6 +203,7 @@ async function flickrSearch(key: string, params: Record<string, string>): Promis
     .filter((p: any) => (p.url_l || p.url_b) && FLICKR_LICENCES[String(p.license)])
     .map((p: any) => ({
       imageUrl: p.url_l || p.url_b,
+      reviewUrl: p.url_l || p.url_b,
       pageUrl: `https://www.flickr.com/photos/${p.owner}/${p.id}`,
       credit: `${(p.ownername || "Unknown author").slice(0, 80)} / Flickr, ${FLICKR_LICENCES[String(p.license)]}`,
       from: "flickr" as const,
@@ -192,6 +231,7 @@ export async function findCandidates(s: Street, rejected: Set<string>): Promise<
   const tries: (() => Promise<Candidate[]>)[] = [
     () => (s.source_url ? fromSourcePage(s.source_url) : Promise.resolve([])),
     () => fromCommons(s),
+    () => fromMapillary(s),
     () => fromFlickr(s),
   ];
   for (const t of tries) {
@@ -202,8 +242,8 @@ export async function findCandidates(s: Street, rejected: Set<string>): Promise<
       continue; // one source failing should not stop the others
     }
     for (const c of found) {
-      if (seen.has(c.imageUrl) || rejected.has(c.imageUrl)) continue;
-      seen.add(c.imageUrl);
+      if (seen.has(c.reviewUrl) || rejected.has(c.reviewUrl) || rejected.has(c.imageUrl)) continue;
+      seen.add(c.reviewUrl);
       out.push(c);
     }
   }

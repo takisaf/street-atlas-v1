@@ -14,9 +14,9 @@ const TIME_BUDGET_MS = 45_000; // stop starting new streets well before the 60 s
  *  - a cover.* you dropped into the Drive folder wins: nothing is searched, publish uses it;
  *  - a candidate waiting for your photo_review is left alone;
  *  - photo_review = rejected puts that candidate on the folder's rejected.txt and finds the next one;
- *  - otherwise the best photo is found (source page if it's a city or agency site, then Commons, then Flickr),
+ *  - otherwise the best photo is found (source page if it's a city or agency site, then Commons, Mapillary and Flickr),
  *    saved as candidate.jpg with credit.txt in the street's Drive folder (replacing, never adding copies),
- *    and its image link goes in photo_candidate for you to look at.
+ *    and a link to it goes in photo_candidate for you to look at.
  */
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
         if (!jpg) continue;
         await upsertFile(folderId, "candidate.jpg", "image/jpeg", jpg, files);
         await upsertFile(folderId, "credit.txt", "text/plain", Buffer.from(`${c.credit}\n${c.pageUrl}\n${c.imageUrl}\n`), files);
-        setAll("photo_candidate", c.imageUrl);
+        setAll("photo_candidate", c.reviewUrl);
         setAll("photo_review", "");
         setAll("photo_status", `candidate: ${c.credit}`.slice(0, 200));
         report[id] = `candidate from ${c.from}`;
