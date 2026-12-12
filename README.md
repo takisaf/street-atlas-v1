@@ -6,11 +6,14 @@ The data lives in a Google Sheet, photos in Google Drive, and published photos i
 ## How the flow works
 
 1. **Street Scout (daily, Claude)** adds candidate rows to the Sheet with `review = pending`.
-2. **Photo fetch (09:00 UTC, Vercel cron)** makes a Drive folder per project, saves the source page's preview image and a `credit.txt` into it, and sets `photo_status`.
-3. **You review in the Sheet.** Set `review` to `approved` or `rejected`. To replace the photo, drop an image named `cover.jpg` (or `cover.png`) into the project's folder. PDF sources never have a preview image, so add those photos by hand.
-4. **Publish (18:00 UTC, Vercel cron, or the "Publish now" button)** copies the photo of every approved project to Vercel Blob at web size, writes `photo_url` back to the Sheet and refreshes the site.
+2. **You review in the Sheet.** Set `review` to `approved` or `rejected`. Only approved streets get a photo search.
+3. **Photo search (09:00 UTC, Vercel cron)** looks for a photo for every approved street that has none: first the source page, but only when it is a city or agency site, then Wikimedia Commons, then Mapillary street-level photos within about 150 m of the street (when `MAPILLARY_TOKEN` is set, CC BY-SA 4.0), then Flickr (when `FLICKR_API_KEY` is set). Only licences that allow reuse are kept: CC0, public domain, CC BY and CC BY-SA. The best photo is framed on street level: anything taller than 16:9 is cut to a 16:9 frame that sits low in the picture, so the street shows rather than the sky, and its credit then says `cropped`, as the licences ask. It is saved as `candidate.jpg`, with a `credit.txt`, in the street's Drive folder (replaced, never copied), and its link goes in `photo_candidate`. The link shows the original; `candidate.jpg` in the Drive folder shows the exact frame that will be published.
+4. **You review the photo.** Open the `photo_candidate` link and type `approved` or `rejected` in `photo_review`. A rejected photo goes on the folder's `rejected.txt` and the next run brings the next one. To use your own photo instead, drop an image named `cover.jpg` (or `cover.png`) into the folder, with its credit in `cover-credit.txt`. That counts as approved.
+5. **Publish (18:00 UTC, Vercel cron, or the "Publish now" button)** copies the photo of every approved street whose photo is approved (or has a cover) to Vercel Blob at web size, writes `photo_url` back to the Sheet and refreshes the site. Nothing unreviewed is published. Setting `photo_review` to `rejected` on a live photo takes it down.
 
-**Photo rule:** on the live site a project appears only when it is approved **and** has a photo. An approved project with an empty folder gets `photo_status = missing_photo` and stays hidden. Locally and on preview deployments everything shows, with a "photo pending" placeholder.
+**Photo rule:** on the live site a project appears only when it is approved **and** has a published photo. Locally and on preview deployments everything shows, with a "photo pending" placeholder.
+
+The `photo_candidate` and `photo_review` columns are added to the Register tab by the first photo run, if they are missing.
 
 The Sheet has one row per record. Rows with the same `id` are one street, so a street page builds a timeline over time.
 
@@ -130,13 +133,14 @@ Licence: records CC BY 4.0, except OpenStreetMap fields (ODbL) and photos, which
 | evidence | Street Scout | measured · survey · outputs · none |
 | type, serves, result, source_url, date_found | Street Scout | One record |
 | review | **You** | pending · approved · rejected |
-| photo_status, drive_folder_id, photo_url, photo_credit, photo_drive_file | Automation | Don't edit by hand |
+| photo_status, drive_folder_id, photo_url, photo_credit, photo_drive_file, photo_candidate | Automation | Don't edit by hand |
+| photo_review | **You** | approved · rejected, after looking at `photo_candidate` |
 | notes | You | Free text |
 
 ## Limits to know
 - Vercel Hobby is for non-commercial use only. Move to Pro when the site goes public. Hobby allows one run per day per cron job, which this setup fits.
 - Mapbox: 50,000 free map loads a month.
-- Each cron run handles 20 to 25 projects; any extra are processed on the next run.
+- The photo search handles up to 8 streets a run and publish up to 25; any extra are processed on the next run.
 
 ## Local development
 `cp .env.example .env.local`, fill in at least the Mapbox token, then `npm run dev`. Without Sheet credentials the app reads `data/seed.json`.
