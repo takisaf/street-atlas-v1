@@ -27,7 +27,18 @@ export async function GET(req: NextRequest) {
   const report: Record<string, string> = {};
   let uploads = 0;
 
+  // Finished streets' cells are written as the run goes (at most every 5 seconds, to stay well inside
+  // Google's write limit) and at the end, so a run cut off by the time limit keeps what it finished.
+  let lastFlush = Date.now();
+  const flush = async (force = false) => {
+    if (!updates.length || (!force && Date.now() - lastFlush < 5_000)) return;
+    lastFlush = Date.now();
+    const batch = updates.splice(0);
+    await writeCells(batch).catch((e) => console.error("sheet write failed", e));
+  };
+
   for (const [id, group] of groups) {
+    await flush();
     const setAll = (column: CellUpdate["column"], value: string) => group.forEach((r) => updates.push({ row: r._row, column, value }));
     const published = group.find((r) => r.photo_url)?.photo_url;
 
@@ -88,7 +99,7 @@ export async function GET(req: NextRequest) {
     report[id] = "published";
   }
 
-  await writeCells(updates);
+  await flush(true);
   clearSheetCache();
   revalidatePath("/", "layout");
   return NextResponse.json({ uploads, report });

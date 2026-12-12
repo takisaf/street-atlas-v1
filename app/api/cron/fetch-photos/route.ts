@@ -37,7 +37,18 @@ export async function GET(req: NextRequest) {
   const report: Record<string, string> = {};
   let searched = 0;
 
+  // Finished streets' cells are written as the run goes (at most every 5 seconds, to stay well inside
+  // Google's write limit) and at the end, so a run cut off by the time limit keeps what it finished.
+  let lastFlush = Date.now();
+  const flush = async (force = false) => {
+    if (!updates.length || (!force && Date.now() - lastFlush < 5_000)) return;
+    lastFlush = Date.now();
+    const batch = updates.splice(0);
+    await writeCells(batch).catch((e) => console.error("sheet write failed", e));
+  };
+
   for (const [id, group] of todo) {
+    await flush();
     if (searched >= PER_RUN || Date.now() - started > TIME_BUDGET_MS) {
       report[id] = "queued for next run";
       continue;
@@ -104,7 +115,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  await writeCells(updates);
+  await flush(true);
   return NextResponse.json({ searched, report });
 }
 
