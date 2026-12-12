@@ -22,6 +22,7 @@ export const COLUMNS = [
   "id", "street", "city", "country", "lat", "lon", "scope", "layer", "status", "evidence",
   "type", "serves", "result", "source_url", "date_found", "review", "photo_status",
   "drive_folder_id", "photo_url", "photo_credit", "photo_drive_file", "notes", "hook",
+  "photo_candidate", "photo_review",
 ] as const;
 export type Column = (typeof COLUMNS)[number];
 export type Row = Record<Column, string> & { _row: number };
@@ -37,7 +38,7 @@ export async function readRows(): Promise<Row[]> {
   const sheets = google.sheets({ version: "v4", auth: auth() });
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId: process.env.GOOGLE_SHEET_ID!,
-    range: `${tab()}!A1:Z`,
+    range: `${tab()}!A1:AZ`,
   });
   const [header = [], ...body] = (res.data.values ?? []) as string[][];
   const idx = header.map((h) => String(h).trim().toLowerCase());
@@ -55,6 +56,21 @@ export async function readRows(): Promise<Row[]> {
 }
 
 export type CellUpdate = { row: number; column: Column; value: string };
+
+/** Adds any of the given columns that the header row lacks, at the end of row 1. Existing columns are left alone. */
+export async function ensureColumns(columns: Column[]) {
+  const sheets = google.sheets({ version: "v4", auth: auth() });
+  const head = await sheets.spreadsheets.values.get({ spreadsheetId: process.env.GOOGLE_SHEET_ID!, range: `${tab()}!1:1` });
+  const header = ((head.data.values?.[0] ?? []) as string[]).map((h) => String(h).trim().toLowerCase());
+  const missing = columns.filter((c) => !header.includes(c));
+  if (!missing.length) return;
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: process.env.GOOGLE_SHEET_ID!,
+    range: `${tab()}!${colLetter(header.length)}1`,
+    valueInputOption: "RAW",
+    requestBody: { values: [missing] },
+  });
+}
 
 export async function writeCells(updates: CellUpdate[]) {
   if (!updates.length) return;
@@ -94,6 +110,14 @@ export async function uploadFile(folderId: string, name: string, mimeType: strin
     media: { mimeType, body: Readable.from(body) },
     fields: "id",
   });
+}
+
+/** Writes a file by name into the folder, replacing the one already there instead of adding a copy. */
+export async function upsertFile(folderId: string, name: string, mimeType: string, body: Buffer, existing?: DriveFile[]) {
+  const files = existing ?? (await listFolder(folderId));
+  const same = files.find((f) => f.name === name);
+  if (!same) return uploadFile(folderId, name, mimeType, body);
+  await drive().files.update({ fileId: same.id, media: { mimeType, body: Readable.from(body) }, fields: "id" });
 }
 
 export type DriveFile = { id: string; name: string; mimeType: string; modifiedTime: string };

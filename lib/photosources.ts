@@ -1,0 +1,221 @@
+import { parse } from "node-html-parser";
+
+/**
+ * Finds photo candidates for a street, in order of preference:
+ *   1. the source page itself, but only when it is a city or agency site (news photos belong to the publisher)
+ *   2. Wikimedia Commons, by street name and city, then by location
+ *   3. Flickr, by street name and city, then by location (only when FLICKR_API_KEY is set)
+ * Only licences that allow reuse on a public site are kept: CC0, public domain, CC BY, CC BY-SA.
+ */
+
+export type Candidate = {
+  imageUrl: string; // what gets downloaded
+  pageUrl: string; // where a person can check the photo and its licence
+  credit: string; // "Author / Site, Licence", shown under the photo
+  from: "source" | "commons" | "flickr";
+};
+
+export type Street = { street: string; city: string; lat: string; lon: string; source_url: string };
+
+const UA = "StreetAtlasBot/1.0 (https://github.com/takisaf/street-atlas-v1)";
+
+async function get(url: string) {
+  return fetch(url, { headers: { "user-agent": UA, accept: "*/*" }, redirect: "follow", signal: AbortSignal.timeout(15000) });
+}
+
+async function getJson(url: string): Promise<any> {
+  const res = await get(url);
+  if (!res.ok) throw new Error(`${new URL(url).hostname} returned ${res.status}`);
+  return res.json();
+}
+
+const strip = (html: string) => parse(html ?? "").text.replace(/\s+/g, " ").trim();
+const cityName = (city: string) => city.replace(/\s*\(.*\)\s*$/, "").trim(); // "London (Hackney)" -> "London"
+
+/* ---------------- 1. Source page (city and agency sites only) ---------------- */
+
+const OFFICIAL =
+  /(^|\.)(gov|gob|gouv|govt|gv|gub)(\.[a-z]{2,3})?$|\.mil$|\.gc\.ca$|\.gov\.[a-z]{2}$|(^|\.)(city|council|municipality|ajuntament|ayuntamiento|stadt|ville|comune|gemeente|kommune)[.-]|\.(city|council)\./i;
+
+export function isOfficialHost(host: string) {
+  const extra = (process.env.OFFICIAL_SOURCE_HOSTS ?? "")
+    .split(",")
+    .map((h) => h.trim().toLowerCase().replace(/^www\./, ""))
+    .filter(Boolean);
+  const h = host.toLowerCase().replace(/^www\./, "");
+  return OFFICIAL.test(h) || extra.some((e) => h === e || h.endsWith(`.${e}`));
+}
+
+async function fromSourcePage(pageUrl: string): Promise<Candidate[]> {
+  const host = new URL(pageUrl).hostname;
+  if (!isOfficialHost(host)) return [];
+  const res = await get(pageUrl);
+  if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html")) return [];
+  const doc = parse(await res.text());
+  const urls = new Set<string>();
+  const meta = (sel: string) => doc.querySelector(sel)?.getAttribute("content");
+  for (const m of [meta('meta[property="og:image:secure_url"]'), meta('meta[property="og:image"]'), meta('meta[name="twitter:image"]')]) {
+    if (m) urls.add(new URL(m, res.url).toString());
+  }
+  for (const img of doc.querySelectorAll("article img, main img, img")) {
+    const src = img.getAttribute("src") ?? "";
+    const w = Number(img.getAttribute("width") ?? 0);
+    if (src && !src.startsWith("data:") && !/logo|icon|sprite|avatar|banner|\.svg/i.test(src) && (w === 0 || w >= 600)) {
+      urls.add(new URL(src, res.url).toString());
+    }
+    if (urls.size >= 6) break;
+  }
+  const site = host.replace(/^www\./, "");
+  return [...urls].map((imageUrl) => ({ imageUrl, pageUrl, credit: `${site} (source page)`, from: "source" as const }));
+}
+
+/* ---------------- 2. Wikimedia Commons ---------------- */
+
+const COMMONS = "https://commons.wikimedia.org/w/api.php";
+
+function licenceOk(name: string) {
+  const n = name.toLowerCase();
+  if (/\bnc\b|\bnd\b|non-?commercial|no ?deriv/.test(n)) return false;
+  return /^cc0|public domain|^pd\b|^pdm|^cc[ -]by(-sa)?[ -]\d/.test(n);
+}
+
+async function commonsPages(params: Record<string, string>): Promise<Candidate[]> {
+  const q = new URLSearchParams({
+    action: "query",
+    format: "json",
+    prop: "imageinfo",
+    iiprop: "url|extmetadata|size|mime",
+    iiurlwidth: "1600",
+    ...params,
+  });
+  const data = await getJson(`${COMMONS}?${q}`);
+  const pages = Object.values<any>(data?.query?.pages ?? {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+  const out: Candidate[] = [];
+  for (const p of pages) {
+    const info = p.imageinfo?.[0];
+    if (!info || !/^image\/(jpeg|png|webp)$/.test(info.mime) || (info.width ?? 0) < 1000) continue;
+    const md = info.extmetadata ?? {};
+    const licence = strip(md.LicenseShortName?.value ?? "");
+    if (!licenceOk(licence)) continue;
+    const author = strip(md.Artist?.value ?? "") || "Unknown author";
+    out.push({
+      imageUrl: info.thumburl || info.url,
+      pageUrl: info.descriptionurl,
+      credit: `${author.slice(0, 80)} / Wikimedia Commons, ${licence}`,
+      from: "commons",
+    });
+  }
+  return out;
+}
+
+async function fromCommons(s: Street): Promise<Candidate[]> {
+  const out: Candidate[] = [];
+  if (s.street) {
+    out.push(
+      ...(await commonsPages({
+        generator: "search",
+        gsrsearch: `"${s.street}" ${cityName(s.city)} filetype:bitmap`,
+        gsrnamespace: "6",
+        gsrlimit: "10",
+      })),
+    );
+  }
+  const lat = Number(s.lat), lon = Number(s.lon);
+  if (Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) {
+    out.push(
+      ...(await commonsPages({
+        generator: "geosearch",
+        ggscoord: `${lat}|${lon}`,
+        ggsradius: "250",
+        ggsnamespace: "6",
+        ggslimit: "15",
+      })),
+    );
+  }
+  return out;
+}
+
+/* ---------------- 3. Flickr ---------------- */
+
+const FLICKR_LICENCES: Record<string, string> = {
+  "4": "CC BY 2.0",
+  "5": "CC BY-SA 2.0",
+  "7": "No known copyright restrictions",
+  "8": "United States Government Work",
+  "9": "CC0 1.0",
+  "10": "Public Domain Mark",
+};
+
+async function flickrSearch(key: string, params: Record<string, string>): Promise<Candidate[]> {
+  const q = new URLSearchParams({
+    method: "flickr.photos.search",
+    api_key: key,
+    format: "json",
+    nojsoncallback: "1",
+    license: Object.keys(FLICKR_LICENCES).join(","),
+    content_types: "0",
+    media: "photos",
+    extras: "url_b,url_l,owner_name,license",
+    per_page: "15",
+    sort: "relevance",
+    ...params,
+  });
+  const data = await getJson(`https://api.flickr.com/services/rest/?${q}`);
+  return (data?.photos?.photo ?? [])
+    .filter((p: any) => (p.url_l || p.url_b) && FLICKR_LICENCES[String(p.license)])
+    .map((p: any) => ({
+      imageUrl: p.url_l || p.url_b,
+      pageUrl: `https://www.flickr.com/photos/${p.owner}/${p.id}`,
+      credit: `${(p.ownername || "Unknown author").slice(0, 80)} / Flickr, ${FLICKR_LICENCES[String(p.license)]}`,
+      from: "flickr" as const,
+    }));
+}
+
+async function fromFlickr(s: Street): Promise<Candidate[]> {
+  const key = process.env.FLICKR_API_KEY;
+  if (!key) return [];
+  const out: Candidate[] = [];
+  if (s.street) out.push(...(await flickrSearch(key, { text: `${s.street} ${cityName(s.city)}` })));
+  const lat = Number(s.lat), lon = Number(s.lon);
+  if (Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) {
+    out.push(...(await flickrSearch(key, { lat: String(lat), lon: String(lon), radius: "0.3", radius_units: "km" })));
+  }
+  return out;
+}
+
+/* ---------------- All sources ---------------- */
+
+/** Candidates in order of preference, without duplicates and without any already rejected. */
+export async function findCandidates(s: Street, rejected: Set<string>): Promise<Candidate[]> {
+  const out: Candidate[] = [];
+  const seen = new Set<string>();
+  const tries: (() => Promise<Candidate[]>)[] = [
+    () => (s.source_url ? fromSourcePage(s.source_url) : Promise.resolve([])),
+    () => fromCommons(s),
+    () => fromFlickr(s),
+  ];
+  for (const t of tries) {
+    let found: Candidate[] = [];
+    try {
+      found = await t();
+    } catch {
+      continue; // one source failing should not stop the others
+    }
+    for (const c of found) {
+      if (seen.has(c.imageUrl) || rejected.has(c.imageUrl)) continue;
+      seen.add(c.imageUrl);
+      out.push(c);
+    }
+  }
+  return out;
+}
+
+/** Downloads a candidate. Returns null for tiny placeholders, huge files and anything that isn't a photo. */
+export async function download(c: Candidate): Promise<Buffer | null> {
+  const res = await get(c.imageUrl);
+  const mime = res.headers.get("content-type") ?? "";
+  if (!res.ok || !mime.startsWith("image/") || mime.includes("svg")) return null;
+  const data = Buffer.from(await res.arrayBuffer());
+  if (data.length < 20000 || data.length > 15 * 1024 * 1024) return null;
+  return data;
+}
