@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { readRows, writeCells, ensureColumns, ensureFolder, listFolder, downloadFile, upsertFile, type CellUpdate } from "@/lib/google";
 import { findCandidates, download } from "@/lib/photosources";
 import { authorized, firstPerId } from "@/lib/cron";
+import { streetCrop, withCropNote } from "@/lib/framing";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -15,7 +16,7 @@ const TIME_BUDGET_MS = 45_000; // stop starting new streets well before the 60 s
  *  - a candidate waiting for your photo_review is left alone;
  *  - photo_review = rejected puts that candidate on the folder's rejected.txt and finds the next one;
  *  - otherwise the best photo is found (source page if it's a city or agency site, then Commons, Mapillary and Flickr),
- *    saved as candidate.jpg with credit.txt in the street's Drive folder (replacing, never adding copies),
+ *    framed on street level (lib/framing.ts), saved as candidate.jpg with credit.txt in the street's Drive folder (replacing, never adding copies),
  *    and a link to it goes in photo_candidate for you to look at.
  */
 export async function GET(req: NextRequest) {
@@ -79,18 +80,14 @@ export async function GET(req: NextRequest) {
       for (const c of candidates.slice(0, 6)) {
         const raw = await download(c).catch(() => null);
         if (!raw) continue;
-        const jpg = await sharp(raw)
-          .rotate()
-          .resize({ width: 2000, withoutEnlargement: true })
-          .jpeg({ quality: 88 })
-          .toBuffer()
-          .catch(() => null);
-        if (!jpg) continue;
-        await upsertFile(folderId, "candidate.jpg", "image/jpeg", jpg, files);
-        await upsertFile(folderId, "credit.txt", "text/plain", Buffer.from(`${c.credit}\n${c.pageUrl}\n${c.imageUrl}\n`), files);
+        const framed = await frame(raw).catch(() => null);
+        if (!framed) continue;
+        const credit = withCropNote(c.credit, framed.cropped);
+        await upsertFile(folderId, "candidate.jpg", "image/jpeg", framed.jpg, files);
+        await upsertFile(folderId, "credit.txt", "text/plain", Buffer.from(`${credit}\n${c.pageUrl}\n${c.imageUrl}\n`), files);
         setAll("photo_candidate", c.reviewUrl);
         setAll("photo_review", "");
-        setAll("photo_status", `candidate: ${c.credit}`.slice(0, 200));
+        setAll("photo_status", `candidate: ${credit}`.slice(0, 200));
         report[id] = `candidate from ${c.from}`;
         saved = true;
         break;
@@ -109,4 +106,14 @@ export async function GET(req: NextRequest) {
 
   await writeCells(updates);
   return NextResponse.json({ searched, report });
+}
+
+/** Upright, framed on street level (see lib/framing.ts), at most 2000 px wide, as JPEG. */
+async function frame(raw: Buffer): Promise<{ jpg: Buffer; cropped: boolean }> {
+  const upright = await sharp(raw).rotate().toBuffer({ resolveWithObject: true });
+  const box = streetCrop(upright.info.width, upright.info.height);
+  let img = sharp(upright.data);
+  if (box) img = img.extract(box);
+  const jpg = await img.resize({ width: 2000, withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer();
+  return { jpg, cropped: !!box };
 }
