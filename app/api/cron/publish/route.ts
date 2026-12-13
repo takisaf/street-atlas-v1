@@ -11,11 +11,13 @@ export const maxDuration = 60;
 const PER_RUN = 25;
 
 /**
- * Step 4 of the flow. For approved streets: take the photo you chose from the Drive folder, resize to web size,
+ * Step 4 of the flow. For approved streets: take the chosen photo from the Drive folder, resize to web size,
  * copy to Vercel Blob, write the URL back to the Sheet, then refresh the site.
- * The photo is cover.* if you dropped one in, otherwise candidate.jpg once you set photo_review to "approved".
- * Nothing unreviewed is published. Setting photo_review to "rejected" takes a live photo down.
- * Rejected streets lose their published photo. Only new or changed photos are uploaded.
+ * The chosen photo is pick.jpg, made by the photo run from the link in `photo_pick`, but only while its pick.txt
+ * names that same link (so a photo made from an older link is never published). Without a pick, a cover.* you
+ * dropped into the folder is used. Its credit comes only from the file made with it: pick.txt or cover-credit.txt.
+ * Clearing `photo_pick` leaves a live photo as it is. Rejected streets lose their published photo.
+ * Only new or changed photos are uploaded.
  */
 const isBlob = (url: string) => /\.blob\.vercel-storage\.com\//.test(url);
 
@@ -53,33 +55,28 @@ export async function GET(req: NextRequest) {
     }
     if (!group.some((r) => r.review === "approved")) continue;
 
-    const photoReview = (group.find((r) => r.photo_review)?.photo_review ?? "").toLowerCase();
+    const pickLink = (group.find((r) => r.photo_pick.trim())?.photo_pick ?? "").trim();
     const folderId = group.find((r) => r.drive_folder_id)?.drive_folder_id;
     const files = folderId ? await listFolder(folderId) : [];
     const images = files.filter((f) => f.mimeType.startsWith("image/") && !f.mimeType.includes("svg"));
-    const cover = images.find((f) => /^cover\./i.test(f.name));
-    const candidate = images.find((f) => f.name === "candidate.jpg");
+    const read = async (name: string) => {
+      const f = files.find((x) => x.name === name);
+      return f ? (await downloadFile(f.id)).toString("utf8").split("\n").map((l) => l.trim()) : null;
+    };
 
-    if (!cover && photoReview === "rejected") {
-      if (published) {
-        if (isBlob(published)) await del(published.split("?")[0]);
-        setAll("photo_url", "");
-        setAll("photo_credit", "");
-        setAll("photo_drive_file", "");
-        setAll("photo_status", "photo rejected: a new candidate comes with the next photo run");
-        report[id] = "photo rejected, unpublished";
-      }
-      continue;
+    let pick: (typeof files)[number] | undefined;
+    let credit = "";
+    const pickNote = pickLink ? await read("pick.txt") : null;
+    const pickFile = images.find((f) => f.name === "pick.jpg");
+    if (pickLink && pickNote && pickNote[0] === pickLink && pickFile) {
+      pick = pickFile;
+      credit = pickNote[2] ?? "";
+    } else if (!pickLink) {
+      pick = images.find((f) => /^cover\./i.test(f.name));
+      if (pick) credit = (await read("cover-credit.txt"))?.[0] ?? "";
     }
+    if (!pick) continue; // no photo ready yet (or your pick is held): leave any live photo as it is
 
-    const pick = cover ?? (photoReview === "approved" ? candidate : undefined);
-    if (!pick) {
-      if (photoReview === "approved" && !published) {
-        setAll("photo_status", "missing_photo: photo approved but candidate.jpg is not in the Drive folder");
-        report[id] = "blocked, no photo";
-      }
-      continue; // nothing chosen yet: leave any live photo as it is
-    }
     const stamp = `${pick.id}:${pick.modifiedTime}`;
     if (published && group.some((r) => r.photo_drive_file === stamp)) continue; // unchanged
     if (uploads >= PER_RUN) { report[id] = "queued for next run"; continue; }
@@ -89,8 +86,6 @@ export async function GET(req: NextRequest) {
     const blob = await put(`photos/${id}.webp`, web, { access: "public", contentType: "image/webp", addRandomSuffix: false, allowOverwrite: true });
     uploads++;
 
-    const creditFile = (pick === cover && files.find((f) => f.name === "cover-credit.txt")) || files.find((f) => f.name === "credit.txt");
-    const credit = creditFile ? (await downloadFile(creditFile.id)).toString("utf8").split("\n")[0].trim() : "";
     // cache-busting query so a replaced cover shows up immediately
     setAll("photo_url", `${blob.url}?v=${Date.parse(pick.modifiedTime) || Date.now()}`);
     setAll("photo_credit", credit);

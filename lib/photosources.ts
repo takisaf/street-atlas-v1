@@ -1,68 +1,23 @@
 import { parse } from "node-html-parser";
 
 /**
- * Finds photo candidates for a street, in order of preference:
- *   1. the source page itself, but only when it is a city or agency site (news photos belong to the publisher)
- *   2. Wikimedia Commons, by street name and city, then by kind of project and city, then by location
- *   3. Mapillary street-level photos taken at the street (only when MAPILLARY_TOKEN is set), CC BY-SA 4.0
- *   4. Flickr, the same way as Commons (only when FLICKR_API_KEY is set)
- * A photo from Commons or Flickr is kept only if its own words fit the project (see onTopic), and searches by
- * location run only where the row's coordinates mark the project, not just the city (see hasPreciseSpot).
- * Only licences that allow reuse on a public site are kept: CC0, public domain, CC BY, CC BY-SA.
+ * Turns the photo link you put in `photo_pick` into something the photo run can download and credit.
+ *
+ *  - Wikimedia Commons (a File: page, a Wikipedia media viewer link, or an upload.wikimedia.org image):
+ *    author and licence are read from Commons itself.
+ *  - Flickr photo pages (when FLICKR_API_KEY is set): owner and licence are read from Flickr.
+ *  - Mapillary (a link with pKey=, when MAPILLARY_TOKEN is set): CC BY-SA 4.0, credited to the uploader.
+ *  - A Google Drive file link: the file is read through the Drive account the site already uses.
+ *  - Any other image or web page (its og:image): the licence can't be checked, so `photo_pick_credit` must say
+ *    who took it and on what terms, or the photo is held.
+ *
+ * Licences that don't allow reuse on this site (non-commercial, no-derivatives) are refused. `photo_pick_credit`,
+ * when filled, always replaces the credit read from the source.
  */
 
-export type Candidate = {
-  imageUrl: string; // what gets downloaded
-  reviewUrl: string; // the link you open to review it; also what rejected.txt remembers (stable, unlike signed image links)
-  pageUrl: string; // where a person can check the photo and its licence
-  credit: string; // "Author / Site, Licence", shown under the photo
-  from: "source" | "commons" | "mapillary" | "flickr";
-};
-
-export type Street = {
-  street: string; // the register's name for the project, often not a real street name ("Smart Loading Zones")
-  city: string;
-  lat: string;
-  lon: string;
-  source_url: string;
-  scope?: string; // "Street", "Citywide", "25 zones" ...
-  layer?: string; // school, parklet, curb, calming, superblock, placemaking, furniture
-};
-
-/* ---------------- Is a photo about this street? ---------------- */
-
-// What a photo of each kind of project shows. A photo is kept only if its title, description or
-// categories mention one of these, so a search can't bring back a stock photo of beers or a museum.
-const TOPIC: Record<string, string[]> = {
-  school: ["school street", "school", "schulstrasse", "rue aux ecoles", "rues aux ecoles", "escola", "escuela", "colegio", "pupils"],
-  parklet: ["parklet", "street seat", "streatery", "terrace", "patio"],
-  curb: ["loading zone", "loading bay", "loading", "delivery", "curb", "kerb", "double parking", "parking"],
-  calming: ["traffic calming", "crossing", "crosswalk", "zebra", "speed hump", "speed bump", "bump-out", "curb extension", "kerb extension", "raised", "wombat", "daylighting", "intersection", "bollard"],
-  superblock: ["superblock", "superilla", "superilles", "kiezblock", "low traffic", "modal filter", "filter", "planter", "pedestrian"],
-  placemaking: ["plaza", "piazza", "pedestrian", "square", "seating", "public space"],
-  furniture: ["bench", "banc", "banco", "seating", "street furniture"],
-};
-// Words that show a photo is taken on a street, used for photos found by location.
-const STREETISH = ["street", "avenue", "road", "boulevard", "lane", "rue", "calle", "carrer", "via ", "strasse", "crossing", "crosswalk", "sidewalk", "pavement", "intersection", "corner", "junction", "plaza", "square"];
-
-const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").toLowerCase();
-const mentions = (text: string, words: string[]) => {
-  const t = fold(text);
-  return words.some((w) => t.includes(fold(w)));
-};
-
-/** True when the row's coordinates point at the project itself, not just the middle of the city. */
-export function hasPreciseSpot(s: Street) {
-  return /street|square|neighbou?rhood|^district$/i.test(s.scope ?? "Street");
-}
-
-/** Whether a photo's own words fit the project: its kind of project, or the street's own name. */
-export function onTopic(text: string, s: Street, byLocation: boolean) {
-  const topic = TOPIC[(s.layer ?? "").toLowerCase()] ?? [];
-  if (mentions(text, topic)) return true;
-  if (s.street && s.street.length > 4 && fold(text).includes(fold(s.street))) return true;
-  return byLocation && hasPreciseSpot(s) && mentions(text, STREETISH);
-}
+export type Resolved =
+  | { ok: true; imageUrl?: string; driveFileId?: string; pageUrl: string; credit: string; from: string }
+  | { ok: false; problem: string };
 
 const UA = "StreetAtlasBot/1.0 (https://github.com/takisaf/street-atlas-v1)";
 
@@ -77,146 +32,67 @@ async function getJson(url: string, headers: Record<string, string> = {}): Promi
 }
 
 const strip = (html: string) => parse(html ?? "").text.replace(/\s+/g, " ").trim();
-const cityName = (city: string) => city.replace(/\s*\(.*\)\s*$/, "").trim(); // "London (Hackney)" -> "London"
 
-/* ---------------- 1. Source page (city and agency sites only) ---------------- */
-
-const OFFICIAL =
-  /(^|\.)(gov|gob|gouv|govt|gv|gub)(\.[a-z]{2,3})?$|\.mil$|\.gc\.ca$|\.gov\.[a-z]{2}$|(^|\.)(city|council|municipality|ajuntament|ayuntamiento|stadt|ville|comune|gemeente|kommune)[.-]|\.(city|council)\./i;
-
-export function isOfficialHost(host: string) {
-  const extra = (process.env.OFFICIAL_SOURCE_HOSTS ?? "")
-    .split(",")
-    .map((h) => h.trim().toLowerCase().replace(/^www\./, ""))
-    .filter(Boolean);
-  const h = host.toLowerCase().replace(/^www\./, "");
-  return OFFICIAL.test(h) || extra.some((e) => h === e || h.endsWith(`.${e}`));
-}
-
-async function fromSourcePage(pageUrl: string): Promise<Candidate[]> {
-  const host = new URL(pageUrl).hostname;
-  if (!isOfficialHost(host)) return [];
-  const res = await get(pageUrl);
-  if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html")) return [];
-  const doc = parse(await res.text());
-  const urls = new Set<string>();
-  const meta = (sel: string) => doc.querySelector(sel)?.getAttribute("content");
-  for (const m of [meta('meta[property="og:image:secure_url"]'), meta('meta[property="og:image"]'), meta('meta[name="twitter:image"]')]) {
-    if (m) urls.add(new URL(m, res.url).toString());
-  }
-  for (const img of doc.querySelectorAll("article img, main img, img")) {
-    const src = img.getAttribute("src") ?? "";
-    const w = Number(img.getAttribute("width") ?? 0);
-    if (src && !src.startsWith("data:") && !/logo|icon|sprite|avatar|banner|\.svg/i.test(src) && (w === 0 || w >= 600)) {
-      urls.add(new URL(src, res.url).toString());
-    }
-    if (urls.size >= 6) break;
-  }
-  const site = host.replace(/^www\./, "");
-  return [...urls].map((imageUrl) => ({ imageUrl, reviewUrl: imageUrl, pageUrl, credit: `${site} (source page)`, from: "source" as const }));
-}
-
-/* ---------------- 2. Wikimedia Commons ---------------- */
-
-const COMMONS = "https://commons.wikimedia.org/w/api.php";
-
-function licenceOk(name: string) {
+export function licenceOk(name: string) {
   const n = name.toLowerCase();
   if (/\bnc\b|\bnd\b|non-?commercial|no ?deriv/.test(n)) return false;
-  return /^cc0|public domain|^pd\b|^pdm|^cc[ -]by(-sa)?[ -]\d/.test(n);
+  return /^cc0|public domain|^pd\b|^pdm|^cc[ -]by(-sa)?[ -]\d|no known copyright|government work/.test(n);
 }
 
-async function commonsPages(params: Record<string, string>, keep: (text: string) => boolean): Promise<Candidate[]> {
+/* ---------------- Which kind of link is it? ---------------- */
+
+/** The Commons file title ("File:Name.jpg") a link points at, or null. */
+export function commonsTitle(link: URL): string | null {
+  const media = decodeURIComponent(link.hash).match(/#\/media\/(File:.+)$/);
+  if (media) return media[1].replace(/_/g, " ");
+  if (/(^|\.)(wikimedia|wikipedia)\.org$/.test(link.hostname)) {
+    const wiki = decodeURIComponent(link.pathname).match(/^\/wiki\/(File:.+)$/);
+    if (wiki) return wiki[1].replace(/_/g, " ");
+  }
+  if (link.hostname === "upload.wikimedia.org") {
+    // /wikipedia/commons/a/ab/Name.jpg  or  /wikipedia/commons/thumb/a/ab/Name.jpg/1920px-Name.jpg
+    const m = decodeURIComponent(link.pathname).match(/^\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/);
+    if (m) return `File:${m[1].replace(/_/g, " ")}`;
+  }
+  return null;
+}
+
+export function flickrPhotoId(link: URL): string | null {
+  if (!/(^|\.)flickr\.com$/.test(link.hostname)) return null;
+  return link.pathname.match(/^\/photos\/[^/]+\/(\d+)/)?.[1] ?? null;
+}
+
+export function mapillaryId(link: URL): string | null {
+  if (!/(^|\.)mapillary\.com$/.test(link.hostname)) return null;
+  return link.searchParams.get("pKey") ?? link.pathname.match(/^\/(?:app\/)?(?:image\/)?(\d{6,})$/)?.[1] ?? null;
+}
+
+export function driveFileId(link: URL): string | null {
+  if (link.hostname !== "drive.google.com" && link.hostname !== "docs.google.com") return null;
+  return link.pathname.match(/\/file\/d\/([\w-]{10,})/)?.[1] ?? link.searchParams.get("id");
+}
+
+/* ---------------- Sources ---------------- */
+
+async function fromCommons(title: string): Promise<Resolved> {
   const q = new URLSearchParams({
     action: "query",
     format: "json",
+    titles: title,
     prop: "imageinfo",
     iiprop: "url|extmetadata|size|mime",
-    iiurlwidth: "1600",
-    ...params,
+    iiurlwidth: "2400",
   });
-  const data = await getJson(`${COMMONS}?${q}`);
-  const pages = Object.values<any>(data?.query?.pages ?? {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
-  const out: Candidate[] = [];
-  for (const p of pages) {
-    const info = p.imageinfo?.[0];
-    if (!info || !/^image\/(jpeg|png|webp)$/.test(info.mime) || (info.width ?? 0) < 1000) continue;
-    const md = info.extmetadata ?? {};
-    const words = [p.title, md.ObjectName?.value, md.ImageDescription?.value, md.Categories?.value].map((v) => strip(String(v ?? ""))).join(" | ");
-    if (!keep(words)) continue;
-    const licence = strip(md.LicenseShortName?.value ?? "");
-    if (!licenceOk(licence)) continue;
-    const author = strip(md.Artist?.value ?? "") || "Unknown author";
-    const imageUrl = info.thumburl || info.url;
-    out.push({
-      imageUrl,
-      reviewUrl: imageUrl,
-      pageUrl: info.descriptionurl,
-      credit: `${author.slice(0, 80)} / Wikimedia Commons, ${licence}`,
-      from: "commons",
-    });
-  }
-  return out;
+  const data = await getJson(`https://commons.wikimedia.org/w/api.php?${q}`);
+  const page = Object.values<any>(data?.query?.pages ?? {})[0];
+  const info = page?.imageinfo?.[0];
+  if (!info) return { ok: false, problem: "Commons has no file by that name" };
+  const md = info.extmetadata ?? {};
+  const licence = strip(md.LicenseShortName?.value ?? "");
+  if (!licenceOk(licence)) return { ok: false, problem: `licence "${licence || "unknown"}" doesn't allow use on the site` };
+  const author = strip(md.Artist?.value ?? "") || "Unknown author";
+  return { ok: true, imageUrl: info.thumburl || info.url, pageUrl: info.descriptionurl, credit: `${author.slice(0, 80)} / Wikimedia Commons, ${licence}`, from: "Commons" };
 }
-
-async function fromCommons(s: Street): Promise<Candidate[]> {
-  const out: Candidate[] = [];
-  const city = cityName(s.city);
-  const search = (text: string) =>
-    commonsPages({ generator: "search", gsrsearch: `${text} ${city} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "15" }, (w) => onTopic(w, s, false));
-  if (s.street) out.push(...(await search(`"${s.street}"`)));
-  // The register's name is often the project's, not a street's, so also search by kind of project in the city.
-  for (const word of (TOPIC[(s.layer ?? "").toLowerCase()] ?? []).slice(0, 2)) out.push(...(await search(`"${word}"`)));
-  const lat = Number(s.lat), lon = Number(s.lon);
-  // Search by location only where the coordinates mark the project itself; a city's centre point brings back
-  // whatever was photographed downtown.
-  if (hasPreciseSpot(s) && Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) {
-    out.push(
-      ...(await commonsPages(
-        { generator: "geosearch", ggscoord: `${lat}|${lon}`, ggsradius: "250", ggsnamespace: "6", ggslimit: "15" },
-        (w) => onTopic(w, s, true),
-      )),
-    );
-  }
-  return out;
-}
-
-/* ---------------- 3. Mapillary ---------------- */
-
-const BOX = 0.0015; // about 150 m each way
-
-async function fromMapillary(s: Street): Promise<Candidate[]> {
-  const token = process.env.MAPILLARY_TOKEN;
-  const lat = Number(s.lat), lon = Number(s.lon);
-  // Street-level photos are only worth it where the coordinates mark the project, not a city's centre.
-  if (!token || !hasPreciseSpot(s) || !Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) return [];
-  const q = new URLSearchParams({
-    fields: "id,thumb_2048_url,captured_at,creator,is_pano,computed_geometry,geometry",
-    bbox: [lon - BOX, lat - BOX, lon + BOX, lat + BOX].map((n) => n.toFixed(6)).join(","),
-    limit: "200",
-  });
-  const data = await getJson(`https://graph.mapillary.com/images?${q}`, { authorization: `OAuth ${token}` });
-  const dist = (img: any) => {
-    const [x, y] = (img.computed_geometry ?? img.geometry)?.coordinates ?? [lon, lat];
-    return Math.hypot((x - lon) * Math.cos((lat * Math.PI) / 180), y - lat);
-  };
-  return ((data?.data ?? []) as any[])
-    .filter((img) => img.thumb_2048_url && !img.is_pano) // 360 photos look distorted as a flat cover
-    .sort((a, b) => dist(a) - dist(b) || (b.captured_at ?? 0) - (a.captured_at ?? 0)) // closest first, then newest
-    .slice(0, 5)
-    .map((img) => {
-      const pageUrl = `https://www.mapillary.com/app/?pKey=${img.id}`;
-      return {
-        imageUrl: img.thumb_2048_url,
-        reviewUrl: pageUrl,
-        pageUrl,
-        credit: `${(img.creator?.username || "Unknown author").slice(0, 80)} / Mapillary, CC BY-SA 4.0`,
-        from: "mapillary" as const,
-      };
-    });
-}
-
-/* ---------------- 4. Flickr ---------------- */
 
 const FLICKR_LICENCES: Record<string, string> = {
   "4": "CC BY 2.0",
@@ -227,78 +103,76 @@ const FLICKR_LICENCES: Record<string, string> = {
   "10": "Public Domain Mark",
 };
 
-async function flickrSearch(key: string, params: Record<string, string>, keep: (text: string) => boolean): Promise<Candidate[]> {
-  const q = new URLSearchParams({
-    method: "flickr.photos.search",
-    api_key: key,
-    format: "json",
-    nojsoncallback: "1",
-    license: Object.keys(FLICKR_LICENCES).join(","),
-    content_types: "0",
-    media: "photos",
-    extras: "url_b,url_l,owner_name,license,tags",
-    per_page: "15",
-    sort: "relevance",
-    ...params,
-  });
-  const data = await getJson(`https://api.flickr.com/services/rest/?${q}`);
-  return (data?.photos?.photo ?? [])
-    .filter((p: any) => (p.url_l || p.url_b) && FLICKR_LICENCES[String(p.license)] && keep(`${p.title ?? ""} | ${p.tags ?? ""}`))
-    .map((p: any) => ({
-      imageUrl: p.url_l || p.url_b,
-      reviewUrl: p.url_l || p.url_b,
-      pageUrl: `https://www.flickr.com/photos/${p.owner}/${p.id}`,
-      credit: `${(p.ownername || "Unknown author").slice(0, 80)} / Flickr, ${FLICKR_LICENCES[String(p.license)]}`,
-      from: "flickr" as const,
-    }));
+async function fromFlickr(id: string, key: string, pageUrl: string): Promise<Resolved> {
+  const call = (method: string) =>
+    getJson(`https://api.flickr.com/services/rest/?${new URLSearchParams({ method, api_key: key, photo_id: id, format: "json", nojsoncallback: "1" })}`);
+  const info = await call("flickr.photos.getInfo");
+  if (info.stat !== "ok") return { ok: false, problem: "Flickr can't find that photo, or it is private" };
+  const licence = FLICKR_LICENCES[String(info.photo.license)];
+  if (!licence) return { ok: false, problem: "the Flickr licence doesn't allow use on the site (all rights reserved, non-commercial or no-derivatives)" };
+  const sizes = (await call("flickr.photos.getSizes"))?.sizes?.size ?? [];
+  const best = [...sizes].filter((s: any) => Number(s.width) <= 2400).sort((a: any, b: any) => Number(b.width) - Number(a.width))[0];
+  if (!best) return { ok: false, problem: "Flickr offers no download of that photo" };
+  const owner = info.photo.owner?.realname || info.photo.owner?.username || "Unknown author";
+  return { ok: true, imageUrl: best.source, pageUrl, credit: `${owner.slice(0, 80)} / Flickr, ${licence}`, from: "Flickr" };
 }
 
-async function fromFlickr(s: Street): Promise<Candidate[]> {
-  const key = process.env.FLICKR_API_KEY;
-  if (!key) return [];
-  const out: Candidate[] = [];
-  const city = cityName(s.city);
-  const byText = (w: string) => onTopic(w, s, false);
-  if (s.street) out.push(...(await flickrSearch(key, { text: `${s.street} ${city}` }, byText)));
-  for (const word of (TOPIC[(s.layer ?? "").toLowerCase()] ?? []).slice(0, 2)) out.push(...(await flickrSearch(key, { text: `${word} ${city}` }, byText)));
-  const lat = Number(s.lat), lon = Number(s.lon);
-  if (hasPreciseSpot(s) && Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) {
-    out.push(...(await flickrSearch(key, { lat: String(lat), lon: String(lon), radius: "0.3", radius_units: "km" }, (w) => onTopic(w, s, true))));
+async function fromMapillary(id: string, token: string): Promise<Resolved> {
+  const img = await getJson(`https://graph.mapillary.com/${id}?fields=thumb_2048_url,creator`, { authorization: `OAuth ${token}` });
+  if (!img?.thumb_2048_url) return { ok: false, problem: "Mapillary has no image with that key" };
+  const pageUrl = `https://www.mapillary.com/app/?pKey=${id}`;
+  return { ok: true, imageUrl: img.thumb_2048_url, pageUrl, credit: `${(img.creator?.username || "Unknown author").slice(0, 80)} / Mapillary, CC BY-SA 4.0`, from: "Mapillary" };
+}
+
+/** Any other link: the image itself, or the og:image of a web page. */
+async function fromOtherSite(link: URL): Promise<{ imageUrl: string } | { problem: string }> {
+  const res = await get(link.toString());
+  if (!res.ok) return { problem: `the link returned ${res.status}` };
+  const type = res.headers.get("content-type") ?? "";
+  if (type.startsWith("image/")) return { imageUrl: res.url };
+  if (!type.includes("html")) return { problem: "the link is neither an image nor a web page" };
+  const doc = parse(await res.text());
+  const meta = (sel: string) => doc.querySelector(sel)?.getAttribute("content");
+  const og = meta('meta[property="og:image:secure_url"]') || meta('meta[property="og:image"]') || meta('meta[name="twitter:image"]');
+  if (!og) return { problem: "the page has no main photo; paste the link of the image itself" };
+  return { imageUrl: new URL(og, res.url).toString() };
+}
+
+/* ---------------- The pick ---------------- */
+
+export async function resolvePick(pick: string, manualCredit: string): Promise<Resolved> {
+  let link: URL;
+  try {
+    link = new URL(pick.trim());
+    if (!/^https?:$/.test(link.protocol)) throw new Error();
+  } catch {
+    return { ok: false, problem: "photo_pick is not a web link" };
   }
-  return out;
+  const credit = manualCredit.trim();
+  const withCredit = (r: Resolved): Resolved => (r.ok && credit ? { ...r, credit } : r);
+
+  const title = commonsTitle(link);
+  if (title) return withCredit(await fromCommons(title));
+
+  const flickrId = flickrPhotoId(link);
+  if (flickrId && process.env.FLICKR_API_KEY) return withCredit(await fromFlickr(flickrId, process.env.FLICKR_API_KEY, link.toString()));
+
+  const mlyId = mapillaryId(link);
+  if (mlyId && process.env.MAPILLARY_TOKEN) return withCredit(await fromMapillary(mlyId, process.env.MAPILLARY_TOKEN));
+
+  const needCredit = { ok: false as const, problem: "add who took the photo and its licence in photo_pick_credit; it can't be read from this site" };
+  const driveId = driveFileId(link);
+  if (driveId) return credit ? { ok: true, driveFileId: driveId, pageUrl: link.toString(), credit, from: "Drive" } : needCredit;
+
+  if (!credit) return needCredit;
+  const other = await fromOtherSite(link);
+  if ("problem" in other) return { ok: false, problem: other.problem };
+  return { ok: true, imageUrl: other.imageUrl, pageUrl: link.toString(), credit, from: link.hostname.replace(/^www\./, "") };
 }
 
-/* ---------------- All sources ---------------- */
-
-/** Candidates in order of preference, without duplicates and without any already rejected. */
-export async function findCandidates(s: Street, rejected: Set<string>): Promise<Candidate[]> {
-  const out: Candidate[] = [];
-  const seen = new Set<string>();
-  const tries: (() => Promise<Candidate[]>)[] = [
-    () => (s.source_url ? fromSourcePage(s.source_url) : Promise.resolve([])),
-    () => fromCommons(s),
-    () => fromMapillary(s),
-    () => fromFlickr(s),
-  ];
-  for (const t of tries) {
-    let found: Candidate[] = [];
-    try {
-      found = await t();
-    } catch {
-      continue; // one source failing should not stop the others
-    }
-    for (const c of found) {
-      if (seen.has(c.reviewUrl) || rejected.has(c.reviewUrl) || rejected.has(c.imageUrl)) continue;
-      seen.add(c.reviewUrl);
-      out.push(c);
-    }
-  }
-  return out;
-}
-
-/** Downloads a candidate. Returns null for tiny placeholders, huge files and anything that isn't a photo. */
-export async function download(c: Candidate): Promise<Buffer | null> {
-  const res = await get(c.imageUrl);
+/** Downloads an image. Returns null for tiny placeholders, huge files and anything that isn't a photo. */
+export async function download(imageUrl: string): Promise<Buffer | null> {
+  const res = await get(imageUrl);
   const mime = res.headers.get("content-type") ?? "";
   if (!res.ok || !mime.startsWith("image/") || mime.includes("svg")) return null;
   const data = Buffer.from(await res.arrayBuffer());
