@@ -101,7 +101,7 @@ export async function writeCells(updates: CellUpdate[]) {
 
 /* ---------------- Drive ---------------- */
 
-const drive = () => google.drive({ version: "v3", auth: auth() });
+export const drive = () => google.drive({ version: "v3", auth: auth() });
 
 export async function ensureFolder(name: string): Promise<string> {
   const d = drive();
