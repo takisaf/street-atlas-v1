@@ -3,9 +3,11 @@ import { parse } from "node-html-parser";
 /**
  * Finds photo candidates for a street, in order of preference:
  *   1. the source page itself, but only when it is a city or agency site (news photos belong to the publisher)
- *   2. Wikimedia Commons, by street name and city, then by location
+ *   2. Wikimedia Commons, by street name and city, then by kind of project and city, then by location
  *   3. Mapillary street-level photos taken at the street (only when MAPILLARY_TOKEN is set), CC BY-SA 4.0
- *   4. Flickr, by street name and city, then by location (only when FLICKR_API_KEY is set)
+ *   4. Flickr, the same way as Commons (only when FLICKR_API_KEY is set)
+ * A photo from Commons or Flickr is kept only if its own words fit the project (see onTopic), and searches by
+ * location run only where the row's coordinates mark the project, not just the city (see hasPreciseSpot).
  * Only licences that allow reuse on a public site are kept: CC0, public domain, CC BY, CC BY-SA.
  */
 
@@ -17,7 +19,50 @@ export type Candidate = {
   from: "source" | "commons" | "mapillary" | "flickr";
 };
 
-export type Street = { street: string; city: string; lat: string; lon: string; source_url: string };
+export type Street = {
+  street: string; // the register's name for the project, often not a real street name ("Smart Loading Zones")
+  city: string;
+  lat: string;
+  lon: string;
+  source_url: string;
+  scope?: string; // "Street", "Citywide", "25 zones" ...
+  layer?: string; // school, parklet, curb, calming, superblock, placemaking, furniture
+};
+
+/* ---------------- Is a photo about this street? ---------------- */
+
+// What a photo of each kind of project shows. A photo is kept only if its title, description or
+// categories mention one of these, so a search can't bring back a stock photo of beers or a museum.
+const TOPIC: Record<string, string[]> = {
+  school: ["school street", "school", "schulstrasse", "rue aux ecoles", "rues aux ecoles", "escola", "escuela", "colegio", "pupils"],
+  parklet: ["parklet", "street seat", "streatery", "terrace", "patio"],
+  curb: ["loading zone", "loading bay", "loading", "delivery", "curb", "kerb", "double parking", "parking"],
+  calming: ["traffic calming", "crossing", "crosswalk", "zebra", "speed hump", "speed bump", "bump-out", "curb extension", "kerb extension", "raised", "wombat", "daylighting", "intersection", "bollard"],
+  superblock: ["superblock", "superilla", "superilles", "kiezblock", "low traffic", "modal filter", "filter", "planter", "pedestrian"],
+  placemaking: ["plaza", "piazza", "pedestrian", "square", "seating", "public space"],
+  furniture: ["bench", "banc", "banco", "seating", "street furniture"],
+};
+// Words that show a photo is taken on a street, used for photos found by location.
+const STREETISH = ["street", "avenue", "road", "boulevard", "lane", "rue", "calle", "carrer", "via ", "strasse", "crossing", "crosswalk", "sidewalk", "pavement", "intersection", "corner", "junction", "plaza", "square"];
+
+const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").toLowerCase();
+const mentions = (text: string, words: string[]) => {
+  const t = fold(text);
+  return words.some((w) => t.includes(fold(w)));
+};
+
+/** True when the row's coordinates point at the project itself, not just the middle of the city. */
+export function hasPreciseSpot(s: Street) {
+  return /street|square|neighbou?rhood|^district$/i.test(s.scope ?? "Street");
+}
+
+/** Whether a photo's own words fit the project: its kind of project, or the street's own name. */
+export function onTopic(text: string, s: Street, byLocation: boolean) {
+  const topic = TOPIC[(s.layer ?? "").toLowerCase()] ?? [];
+  if (mentions(text, topic)) return true;
+  if (s.street && s.street.length > 4 && fold(text).includes(fold(s.street))) return true;
+  return byLocation && hasPreciseSpot(s) && mentions(text, STREETISH);
+}
 
 const UA = "StreetAtlasBot/1.0 (https://github.com/takisaf/street-atlas-v1)";
 
@@ -81,7 +126,7 @@ function licenceOk(name: string) {
   return /^cc0|public domain|^pd\b|^pdm|^cc[ -]by(-sa)?[ -]\d/.test(n);
 }
 
-async function commonsPages(params: Record<string, string>): Promise<Candidate[]> {
+async function commonsPages(params: Record<string, string>, keep: (text: string) => boolean): Promise<Candidate[]> {
   const q = new URLSearchParams({
     action: "query",
     format: "json",
@@ -97,6 +142,8 @@ async function commonsPages(params: Record<string, string>): Promise<Candidate[]
     const info = p.imageinfo?.[0];
     if (!info || !/^image\/(jpeg|png|webp)$/.test(info.mime) || (info.width ?? 0) < 1000) continue;
     const md = info.extmetadata ?? {};
+    const words = [p.title, md.ObjectName?.value, md.ImageDescription?.value, md.Categories?.value].map((v) => strip(String(v ?? ""))).join(" | ");
+    if (!keep(words)) continue;
     const licence = strip(md.LicenseShortName?.value ?? "");
     if (!licenceOk(licence)) continue;
     const author = strip(md.Artist?.value ?? "") || "Unknown author";
@@ -114,26 +161,21 @@ async function commonsPages(params: Record<string, string>): Promise<Candidate[]
 
 async function fromCommons(s: Street): Promise<Candidate[]> {
   const out: Candidate[] = [];
-  if (s.street) {
-    out.push(
-      ...(await commonsPages({
-        generator: "search",
-        gsrsearch: `"${s.street}" ${cityName(s.city)} filetype:bitmap`,
-        gsrnamespace: "6",
-        gsrlimit: "10",
-      })),
-    );
-  }
+  const city = cityName(s.city);
+  const search = (text: string) =>
+    commonsPages({ generator: "search", gsrsearch: `${text} ${city} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "15" }, (w) => onTopic(w, s, false));
+  if (s.street) out.push(...(await search(`"${s.street}"`)));
+  // The register's name is often the project's, not a street's, so also search by kind of project in the city.
+  for (const word of (TOPIC[(s.layer ?? "").toLowerCase()] ?? []).slice(0, 2)) out.push(...(await search(`"${word}"`)));
   const lat = Number(s.lat), lon = Number(s.lon);
-  if (Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) {
+  // Search by location only where the coordinates mark the project itself; a city's centre point brings back
+  // whatever was photographed downtown.
+  if (hasPreciseSpot(s) && Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) {
     out.push(
-      ...(await commonsPages({
-        generator: "geosearch",
-        ggscoord: `${lat}|${lon}`,
-        ggsradius: "250",
-        ggsnamespace: "6",
-        ggslimit: "15",
-      })),
+      ...(await commonsPages(
+        { generator: "geosearch", ggscoord: `${lat}|${lon}`, ggsradius: "250", ggsnamespace: "6", ggslimit: "15" },
+        (w) => onTopic(w, s, true),
+      )),
     );
   }
   return out;
@@ -146,7 +188,8 @@ const BOX = 0.0015; // about 150 m each way
 async function fromMapillary(s: Street): Promise<Candidate[]> {
   const token = process.env.MAPILLARY_TOKEN;
   const lat = Number(s.lat), lon = Number(s.lon);
-  if (!token || !Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) return [];
+  // Street-level photos are only worth it where the coordinates mark the project, not a city's centre.
+  if (!token || !hasPreciseSpot(s) || !Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) return [];
   const q = new URLSearchParams({
     fields: "id,thumb_2048_url,captured_at,creator,is_pano,computed_geometry,geometry",
     bbox: [lon - BOX, lat - BOX, lon + BOX, lat + BOX].map((n) => n.toFixed(6)).join(","),
@@ -184,7 +227,7 @@ const FLICKR_LICENCES: Record<string, string> = {
   "10": "Public Domain Mark",
 };
 
-async function flickrSearch(key: string, params: Record<string, string>): Promise<Candidate[]> {
+async function flickrSearch(key: string, params: Record<string, string>, keep: (text: string) => boolean): Promise<Candidate[]> {
   const q = new URLSearchParams({
     method: "flickr.photos.search",
     api_key: key,
@@ -193,14 +236,14 @@ async function flickrSearch(key: string, params: Record<string, string>): Promis
     license: Object.keys(FLICKR_LICENCES).join(","),
     content_types: "0",
     media: "photos",
-    extras: "url_b,url_l,owner_name,license",
+    extras: "url_b,url_l,owner_name,license,tags",
     per_page: "15",
     sort: "relevance",
     ...params,
   });
   const data = await getJson(`https://api.flickr.com/services/rest/?${q}`);
   return (data?.photos?.photo ?? [])
-    .filter((p: any) => (p.url_l || p.url_b) && FLICKR_LICENCES[String(p.license)])
+    .filter((p: any) => (p.url_l || p.url_b) && FLICKR_LICENCES[String(p.license)] && keep(`${p.title ?? ""} | ${p.tags ?? ""}`))
     .map((p: any) => ({
       imageUrl: p.url_l || p.url_b,
       reviewUrl: p.url_l || p.url_b,
@@ -214,10 +257,13 @@ async function fromFlickr(s: Street): Promise<Candidate[]> {
   const key = process.env.FLICKR_API_KEY;
   if (!key) return [];
   const out: Candidate[] = [];
-  if (s.street) out.push(...(await flickrSearch(key, { text: `${s.street} ${cityName(s.city)}` })));
+  const city = cityName(s.city);
+  const byText = (w: string) => onTopic(w, s, false);
+  if (s.street) out.push(...(await flickrSearch(key, { text: `${s.street} ${city}` }, byText)));
+  for (const word of (TOPIC[(s.layer ?? "").toLowerCase()] ?? []).slice(0, 2)) out.push(...(await flickrSearch(key, { text: `${word} ${city}` }, byText)));
   const lat = Number(s.lat), lon = Number(s.lon);
-  if (Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) {
-    out.push(...(await flickrSearch(key, { lat: String(lat), lon: String(lon), radius: "0.3", radius_units: "km" })));
+  if (hasPreciseSpot(s) && Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon)) {
+    out.push(...(await flickrSearch(key, { lat: String(lat), lon: String(lon), radius: "0.3", radius_units: "km" }, (w) => onTopic(w, s, true))));
   }
   return out;
 }

@@ -83,7 +83,7 @@ export async function GET(req: NextRequest) {
 
       const first = group[0];
       const candidates = await findCandidates(
-        { street: value("street"), city: first.city, lat: first.lat, lon: first.lon, source_url: value("source_url") },
+        { street: value("street"), city: first.city, lat: first.lat, lon: first.lon, source_url: value("source_url"), scope: first.scope, layer: first.layer },
         rejected,
       );
 
