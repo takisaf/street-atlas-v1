@@ -65,11 +65,49 @@ function attach(places: Place[], evidence: Record<string, string>[], spec: Recor
   }
 }
 
+type Snapshot = {
+  rows: Row[];
+  evidence: Record<string, string>[];
+  spec: Record<string, string>[];
+  categories: Awaited<ReturnType<typeof readCategories>> | null;
+};
+
+/**
+ * One read of the Sheet, shared by every page in this process for a short while.
+ * `next build` renders every street, city and layer page, and each of them used to read the Sheet
+ * on its own (four requests a page). That went past Google's limit of 60 read requests a minute
+ * and failed production builds. Now a build reads the Sheet a handful of times in total.
+ * A failed read is not kept, so the next page tries again.
+ */
+const SHEET_TTL_MS = 30_000;
+let snapshot: { at: number; data: Promise<Snapshot> } | null = null;
+
+function readSheet(): Promise<Snapshot> {
+  if (snapshot && Date.now() - snapshot.at <= SHEET_TTL_MS) return snapshot.data;
+  const data = Promise.all([
+    readRows(),
+    readTab("Evidence"),
+    readTab("Spec"),
+    readCategories().catch(() => null), // keep the default names and colours if the tab is missing
+  ]).then(([rows, evidence, spec, categories]) => ({ rows, evidence, spec, categories }));
+  const entry = { at: Date.now(), data };
+  snapshot = entry;
+  data.catch(() => {
+    if (snapshot === entry) snapshot = null;
+  });
+  return data;
+}
+
+/** Call after writing to the Sheet, so the pages it refreshes read the new values. */
+export function clearSheetCache() {
+  snapshot = null;
+}
+
 /** Cached per request: the page, its metadata and its JSON-LD all read the Sheet once. */
 export const getPlaces = cache(async (): Promise<Place[]> => {
   let places: (Place & { review?: string })[];
   if (sheetConfigured()) {
-    const [rows, evidence, spec] = await Promise.all([readRows(), readTab("Evidence"), readTab("Spec")]);
+    const { rows, evidence, spec } = await readSheet();
     places = fromRows(rows);
     attach(places, evidence, spec);
   } else {
@@ -96,12 +134,12 @@ export async function getLenses(): Promise<Lenses> {
   const lenses: Lenses = JSON.parse(JSON.stringify(LENSES));
   if (!sheetConfigured()) return lenses;
   try {
-    for (const c of await readCategories()) {
+    for (const c of (await readSheet()).categories ?? []) {
       const lens = GROUP_TO_LENS[c.group];
       if (lens) lenses[lens].keys[c.key] = { label: c.name, color: c.color, hollow: c.hollow };
     }
   } catch {
-    /* keep defaults if the tab is missing */
+    /* keep defaults if the Sheet can't be read */
   }
   return lenses;
 }
