@@ -4,6 +4,7 @@ import { readRows, writeCells, ensureColumns, ensureFolder, listFolder, download
 import { resolvePick, download } from "@/lib/photosources";
 import { authorized, firstPerId } from "@/lib/cron";
 import { streetCrop, withCropNote } from "@/lib/framing";
+import { trashExtraCopies } from "@/lib/duplicate-cleanup";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -26,6 +27,10 @@ const TIME_BUDGET_MS = 45_000; // stop starting new streets well before the 60 s
 export async function GET(req: NextRequest) {
   if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const started = Date.now();
+
+  // One-time: move the old job's 51 extra photo copies to Drive's trash (see lib/duplicate-cleanup.ts).
+  const cleanup = await trashExtraCopies().catch((e) => ({ trashed: 0, alreadyGone: 0, skipped: [`cleanup failed: ${(e as Error).message}`] }));
+  if (cleanup.trashed || cleanup.skipped.length) console.log("duplicate cleanup", cleanup);
 
   await ensureColumns(["photo_pick", "photo_pick_credit"]);
   const rows = await readRows();
@@ -97,7 +102,7 @@ export async function GET(req: NextRequest) {
   }
 
   await flush(true);
-  return NextResponse.json({ done, report });
+  return NextResponse.json({ done, report, cleanup });
 }
 
 /** Upright, framed on street level (see lib/framing.ts), at most 2000 px wide, as JPEG. */
