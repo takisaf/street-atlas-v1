@@ -132,14 +132,14 @@ export async function getPlace(id: string) {
 
 const GROUP_TO_LENS: Record<string, Lens> = { layer: "family", evidence: "evidence", status: "status" };
 
-/** Category names and colours: the Sheet's "Your name" wins, then "Current name", then the code defaults. */
+/** Category names, colours and definitions: the Sheet's "Your name" wins, then "Current name", then the code defaults. */
 export async function getLenses(): Promise<Lenses> {
   const lenses: Lenses = JSON.parse(JSON.stringify(LENSES));
   if (!sheetConfigured()) return lenses;
   try {
     for (const c of (await readSheet()).categories ?? []) {
       const lens = GROUP_TO_LENS[c.group];
-      if (lens) lenses[lens].keys[c.key] = { label: c.name, color: c.color, hollow: c.hollow };
+      if (lens) lenses[lens].keys[c.key] = { label: c.name, color: c.color, hollow: c.hollow, about: c.about || lenses[lens].keys[c.key]?.about };
     }
   } catch {
     /* keep defaults if the Sheet can't be read */

@@ -11,6 +11,9 @@ import { FABRIC_CITIES, FABRIC_MIN_ZOOM, FABRIC_SHOW, contains, type FabricCity 
 import { isDark, onThemeChange } from "@/lib/theme";
 import { POLICY_CLUSTER_FILES, type PolicyFile } from "@/lib/policy";
 
+/** The ways to colour pins on the map. Evidence stays in the data and on street pages, but is not a map option. */
+const MAP_LENSES: Lens[] = ["family", "status"];
+
 const STYLE = { light: "mapbox://styles/mapbox/light-v11", dark: "mapbox://styles/mapbox/dark-v11" };
 
 const bboxOf = (g: { type: string; coordinates: any }): [[number, number], [number, number]] => {
@@ -28,7 +31,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export default function Atlas({ places, lenses: LENSES, token }: { places: Place[]; lenses: Lenses; token: string }) {
   const keyDef = (l: Lens, k: string) => baseKeyDef(l, k, LENSES);
   const [lens, setLens] = useState<Lens>("family");
-  const [off, setOff] = useState<Set<string>>(new Set());
+  /** The one category shown on the map, or null to show them all. */
+  const [only, setOnly] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapboxMap | null>(null);
   const popup = useRef<Popup | null>(null);
@@ -38,8 +42,8 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
   placesRef.current = places;
 
   const visible = useMemo(() => {
-    return places.filter((p) => !off.has((p as Record<string, any>)[lens]));
-  }, [places, lens, off]);
+    return only ? places.filter((p) => (p as Record<string, any>)[lens] === only) : places;
+  }, [places, lens, only]);
 
   const geojson = useMemo(
     () => ({
@@ -332,8 +336,18 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
     return [...g.values()].sort((x, y) => y.n - x.n || x.city.localeCompare(y.city));
   }, [places]);
 
-  const switchLens = (l: Lens) => { setLens(l); setOff(new Set()); };
-  const toggle = (k: string) => setOff((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
+  const switchLens = (l: Lens) => { setLens(l); setOnly(null); };
+  /** Tap a category to show only it; tap it again to show all. */
+  const pick = (k: string) => setOnly((cur) => (cur === k ? null : k));
+
+  /** Legend rows with their street counts. Categories with streets come first; empty ones stay listed, faded. */
+  const rows = useMemo(() => {
+    const all = Object.entries(LENSES[lens].keys).map(([k, d]) => ({
+      k, d, n: places.filter((p) => (p as Record<string, any>)[lens] === k).length,
+    }));
+    return [...all.filter((r) => r.n), ...all.filter((r) => !r.n)];
+  }, [places, lens, LENSES]);
+  const picked = only ? rows.find((r) => r.k === only) : undefined;
 
   return (
     <main className="atlas">
@@ -344,19 +358,27 @@ export default function Atlas({ places, lenses: LENSES, token }: { places: Place
         {zoom >= 5 && <div className="tools">
           <div className="seg" role="group" aria-label="Colour pins by">
             <span>Colour by</span>
-            {(Object.keys(LENSES) as Lens[]).map((l) => (
+            {MAP_LENSES.map((l) => (
               <button key={l} aria-pressed={lens === l} onClick={() => switchLens(l)}>{LENSES[l].label}</button>
             ))}
           </div>
         </div>}
-        {zoom >= 5 && <div className="legend">
-          {Object.entries(LENSES[lens].keys).map(([k, d]) => (
-            <button key={k} aria-pressed={!off.has(k)} onClick={() => toggle(k)}>
+        {zoom >= 5 && <div className={`legend${picked ? " is-filtered" : ""}`} role="group" aria-label={`Show one ${LENSES[lens].label.toLowerCase()}`}>
+          {!picked && <p className="legend-hint">Tap one to show only it</p>}
+          {rows.map(({ k, d, n }) => (
+            <button key={k} aria-pressed={only === k} disabled={!n} title={d.about || undefined} onClick={() => pick(k)}>
               <i className={`dot ${d.hollow ? "" : "fill"}`} style={{ "--c": d.color } as React.CSSProperties} />
               {d.label}
-              <small>{places.filter((p) => (p as Record<string, any>)[lens] === k).length}</small>
+              <small>{n}</small>
             </button>
           ))}
+          {picked && (
+            <div className="legend-about">
+              {picked.d.about && <p>{picked.d.about}</p>}
+              {lens === "family" && <a href={`/layers/${encodeURIComponent(picked.k)}`}>Open the {picked.d.label} page →</a>}
+              <button type="button" className="showall" onClick={() => setOnly(null)}>Show all</button>
+            </div>
+          )}
         </div>}
       </section>
     </main>

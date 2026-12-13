@@ -42,7 +42,15 @@ button, input { font: inherit; color: inherit; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .legend { position: absolute; left: 12px; bottom: 28px; z-index: 2; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 .legend button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 4px 2px; min-height: 30px; cursor: pointer; font-size: 14px; text-align: left; }
-.legend button[aria-pressed="false"] { opacity: .35; }
+.legend { max-width: min(300px, calc(100% - 24px)); }
+.legend-hint { margin: 2px 2px 4px; font-size: 12px; color: var(--mute); }
+.legend.is-filtered button[aria-pressed="false"] { opacity: .45; }
+.legend button[aria-pressed="true"] { font-weight: 700; }
+.legend button:disabled { opacity: .35; cursor: default; }
+.legend-about { border-top: 1px solid var(--line); margin-top: 4px; padding: 8px 2px 4px; font-size: 13px; }
+.legend-about p { margin: 0 0 8px; color: var(--mute); line-height: 1.45; }
+.legend-about a { display: inline-block; font-weight: 700; text-decoration: none; border-bottom: 3px solid var(--sign); margin-right: 14px; }
+.legend .legend-about .showall { display: inline; width: auto; min-height: 0; padding: 0; font-size: 13px; font-weight: 600; text-decoration: underline; color: var(--mute); }
 .legend small { margin-left: auto; padding-left: 12px; color: var(--mute); }
 .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2px solid var(--c); }
 .dot.fill { background: var(--c); }
