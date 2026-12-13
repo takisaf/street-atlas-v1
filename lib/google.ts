@@ -113,7 +113,7 @@ export async function downloadFile(fileId: string): Promise<Buffer> {
 }
 
 /** Categories tab: Group | Key | Current name | Your name | Definition | Map colour | Pin style | ... */
-export async function readCategories(): Promise<{ group: string; key: string; name: string; color: string; hollow: boolean }[]> {
+export async function readCategories(): Promise<{ group: string; key: string; name: string; color: string; hollow: boolean; about: string }[]> {
   const sheets = google.sheets({ version: "v4", auth: auth() });
   const res = await sheets.spreadsheets.values.get({ spreadsheetId: process.env.GOOGLE_SHEET_ID!, range: "Categories!A2:G" });
   return ((res.data.values ?? []) as string[][])
@@ -124,6 +124,7 @@ export async function readCategories(): Promise<{ group: string; key: string; na
       name: (r[3] || r[2] || r[1]).trim(),
       color: /^#[0-9a-f]{6}$/i.test((r[5] ?? "").trim()) ? r[5].trim() : "#9aa2a9",
       hollow: (r[6] ?? "").trim().toLowerCase() === "hollow",
+      about: (r[4] ?? "").trim(),
     }));
 }
 

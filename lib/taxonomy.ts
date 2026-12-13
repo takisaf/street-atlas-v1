@@ -1,6 +1,7 @@
 export type Lens = "family" | "evidence" | "status";
 
-export type KeyDef = { label: string; color: string; hollow?: boolean };
+/** about: the category's one-line definition, from the Categories tab of the Sheet. */
+export type KeyDef = { label: string; color: string; hollow?: boolean; about?: string };
 export type Lenses = Record<Lens, { label: string; keys: Record<string, KeyDef> }>;
 
 /** Defaults. The Categories tab of the Sheet overrides names and colours (see getLenses). */
