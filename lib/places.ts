@@ -98,7 +98,7 @@ export async function getLenses(): Promise<Lenses> {
   try {
     for (const c of await readCategories()) {
       const lens = GROUP_TO_LENS[c.group];
-      if (lens) lenses[lens].keys[c.key] = { label: c.name, color: c.color, hollow: c.hollow, about: c.about || undefined };
+      if (lens) lenses[lens].keys[c.key] = { label: c.name, color: c.color, hollow: c.hollow, about: c.about || lenses[lens].keys[c.key]?.about };
     }
   } catch {
     /* keep defaults if the tab is missing */
