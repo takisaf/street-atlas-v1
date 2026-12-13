@@ -100,6 +100,7 @@ export default async function StreetPage({ params }: Props) {
             <div><b>Scope</b><span>{p.scope}</span></div>
             <div><b>Who it serves</b><span>{p.records[0]?.serves}</span></div>
             <div><b>Records</b><span>{p.records.length}</span></div>
+            {p.statusAsOf && <div><b>Status as of</b><span>{p.statusAsOf}</span></div>}
             {cluster && <div><b>Cluster</b><span>{cluster.name}</span></div>}
           </div>
         </div>

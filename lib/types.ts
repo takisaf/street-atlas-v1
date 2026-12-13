@@ -48,7 +48,10 @@ export type Place = {
   lon: number | null;
   scope: string;
   family: string;
+  /** One of planned, trial, permanent (removed streets never reach the site) */
   status: string;
+  /** The date the status was last confirmed: status_checked in the register, else the newest date_found */
+  statusAsOf?: string;
   evidence: string;
   /** One-line hook: what they did, no outcome. Shown in the map popup and above the street record. */
   hook?: string;

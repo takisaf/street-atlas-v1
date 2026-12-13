@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import seed from "@/data/seed.json";
 import { readRows, readCategories, readTab, sheetConfigured, type Row } from "./google";
-import { LENSES, type Lens, type Lenses } from "./taxonomy";
+import { LENSES, normalizeStatus, SITE_STATUSES, type Lens, type Lenses } from "./taxonomy";
 import type { Fact, Grade, Place, Result } from "./types";
 
 /**
@@ -27,7 +27,8 @@ function fromRows(rows: Row[]): Place[] {
       lon: num(first.lon),
       scope: first.scope,
       family: first.layer,
-      status: first.status,
+      status: normalizeStatus(first.status),
+      statusAsOf: group.map((r) => r.status_checked || r.date_found).filter(Boolean).sort().at(-1),
       evidence: first.evidence,
       review: group.some((r) => r.review === "approved") ? "approved" : first.review,
       hook: group.map((r) => (r.hook ?? "").trim()).find(Boolean) || undefined,
@@ -111,7 +112,7 @@ export const getPlaces = cache(async (): Promise<Place[]> => {
     places = fromRows(rows);
     attach(places, evidence, spec);
   } else {
-    places = seed as Place[];
+    places = (seed as Place[]).map((p) => ({ ...p, status: normalizeStatus(p.status) }));
   }
   // The photo rule needs the register. With only the built-in starter data (no Sheet connected yet),
   // everything shows with "photo pending" so a first deploy is not an empty map.
@@ -120,6 +121,8 @@ export const getPlaces = cache(async (): Promise<Place[]> => {
   } else {
     places = places.filter((p) => p.review !== "rejected");
   }
+  // Removed streets stay in the register but are not shown anywhere on the site.
+  places = places.filter((p) => p.status !== "removed");
   return places.sort((a, b) => a.city.localeCompare(b.city) || a.place.localeCompare(b.place));
 });
 
@@ -141,5 +144,7 @@ export async function getLenses(): Promise<Lenses> {
   } catch {
     /* keep defaults if the Sheet can't be read */
   }
+  // Only the stages shown on the site; old status rows in the Categories tab are dropped.
+  for (const k of Object.keys(lenses.status.keys)) if (!SITE_STATUSES.includes(k)) delete lenses.status.keys[k];
   return lenses;
 }

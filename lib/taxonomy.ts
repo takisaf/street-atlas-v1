@@ -29,15 +29,39 @@ export const LENSES: Lenses = {
   status: {
     label: "Status",
     keys: {
-      pilot: { label: "Pilot", color: "#2b7de9" },
+      planned: { label: "Planned", color: "#9aa2a9", hollow: true },
+      trial: { label: "Trial", color: "#2b7de9" },
       permanent: { label: "Permanent", color: "#17191b" },
-      program: { label: "Citywide programme", color: "#7048e8" },
-      proposed: { label: "Proposed or baseline", color: "#9aa2a9", hollow: true },
-      contested: { label: "Contested", color: "#f08c00" },
-      reversed: { label: "Reversed or refused", color: "#e4002b" },
     },
   },
 };
+
+/**
+ * Statuses: four stages a project moves through. Only the first three show on the site;
+ * a removed street stays in the register (with its date and the reason in its result) but is hidden.
+ */
+export const STATUSES = ["planned", "trial", "permanent", "removed"] as const;
+export type Status = (typeof STATUSES)[number];
+export const SITE_STATUSES: readonly string[] = ["planned", "trial", "permanent"];
+
+/** Older register values, still written by older rows and tools, mapped to the four stages. */
+const OLD_STATUS: Record<string, Status> = {
+  proposed: "planned",
+  baseline: "planned",
+  pilot: "trial",
+  temporary: "trial",
+  contested: "trial", // contested can happen at any stage; without more to go on, treat it as a trial
+  program: "permanent",
+  programme: "permanent",
+  reversed: "removed",
+  refused: "removed",
+};
+
+/** Any register value to one of the four stages. An empty or unknown value is kept as it is. */
+export function normalizeStatus(raw: string): string {
+  const s = (raw ?? "").trim().toLowerCase();
+  return (STATUSES as readonly string[]).includes(s) ? s : OLD_STATUS[s] ?? s;
+}
 
 export const keyDef = (lens: Lens, key: string, lenses: Lenses = LENSES): KeyDef =>
   lenses[lens].keys[key] ?? { label: key || "Unknown", color: "#9aa2a9", hollow: true };
