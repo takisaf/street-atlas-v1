@@ -19,7 +19,7 @@ export const sheetConfigured = () => Boolean(process.env.GOOGLE_SHEET_ID && proc
 
 /** Columns of the "Street Atlas register" sheet, one row per record (a street can have several rows). */
 export const COLUMNS = [
-  "id", "street", "city", "country", "lat", "lon", "scope", "layer", "status", "evidence",
+  "id", "street", "city", "country", "lat", "lon", "scope", "layer", "status", "status_checked", "evidence",
   "type", "serves", "result", "source_url", "date_found", "review", "photo_status",
   "drive_folder_id", "photo_url", "photo_credit", "photo_drive_file", "notes", "hook",
 ] as const;

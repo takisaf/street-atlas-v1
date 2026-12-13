@@ -129,6 +129,7 @@ export function toMarkdown(p: Place, lenses: Lenses = LENSES): string {
     `- City: ${p.city}, ${p.country}`,
     `- Layer: ${layer}`,
     `- Status: ${status}`,
+    p.statusAsOf ? `- Status as of: ${p.statusAsOf}` : "",
     `- Evidence: ${evidence}`,
     `- Scope: ${p.scope}`,
     p.lat != null ? `- Location: ${p.lat}, ${p.lon}` : "- Location: no single pin",
@@ -204,7 +205,7 @@ export function toJsonLd(p: Place, lenses: Lenses = LENSES) {
     ...(p.photo ? { image: { "@type": "ImageObject", contentUrl: p.photo.url, creditText: p.photo.credit } } : {}),
     additionalProperty: [
       prop("Layer", layer),
-      prop("Status", keyDef("status", p.status, lenses).label),
+      prop("Status", keyDef("status", p.status, lenses).label, p.statusAsOf ? { description: `as of ${p.statusAsOf}` } : {}),
       prop("Evidence", keyDef("evidence", p.evidence, lenses).label),
       ...results,
       ...facts,

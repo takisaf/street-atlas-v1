@@ -126,7 +126,8 @@ Licence: records CC BY 4.0, except OpenStreetMap fields (ODbL) and photos, which
 | street, city, country, scope | Street Scout | `city` may carry a borough: `London (Hackney)` |
 | lat, lon | Street Scout | Approximate; correct them before approving |
 | layer | Street Scout | school · calming · parklet · superblock · furniture · curb · placemaking |
-| status | Street Scout | pilot · permanent · program · proposed · contested · reversed |
+| status | Street Scout | planned · trial · permanent · removed. **removed** streets stay in the register (say why in `result`) but are hidden on the site. Older values still work: proposed → planned, pilot → trial, program → permanent, reversed → removed, contested → trial |
+| status_checked | **You** | Date you last confirmed the status (YYYY-MM-DD). Shown as "Status as of" on the street page; empty uses the newest `date_found` |
 | evidence | Street Scout | measured · survey · outputs · none |
 | type, serves, result, source_url, date_found | Street Scout | One record |
 | review | **You** | pending · approved · rejected |
