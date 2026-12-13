@@ -16,6 +16,9 @@ const PER_RUN = 25;
  * The chosen photo is pick.jpg, made by the photo run from the link in `photo_pick`, but only while its pick.txt
  * names that same link (so a photo made from an older link is never published). Without a pick, a cover.* you
  * dropped into the folder is used. Its credit comes only from the file made with it: pick.txt or cover-credit.txt.
+ * Without a pick or cover, the photo suggested from the project page (suggestion.jpg) once `photo_review` says
+ * approved: right away for a city or agency page, and for any other site only once `photo_pick_credit` has a credit.
+ * Setting `photo_review` to rejected takes a live suggested photo down.
  * Clearing `photo_pick` leaves a live photo as it is. Rejected streets lose their published photo.
  * Only new or changed photos are uploaded.
  */
@@ -74,6 +77,34 @@ export async function GET(req: NextRequest) {
     } else if (!pickLink) {
       pick = images.find((f) => /^cover\./i.test(f.name));
       if (pick) credit = (await read("cover-credit.txt"))?.[0] ?? "";
+    }
+
+    // No pick and no cover: the photo suggested from the project page, once you approve it in photo_review.
+    if (!pick && !pickLink) {
+      const value = (c: CellUpdate["column"]) => group.find((r) => r[c]?.trim())?.[c].trim() ?? "";
+      const review = value("photo_review").toLowerCase();
+      const suggestion = images.find((f) => f.name === "suggestion.jpg");
+      const note = suggestion ? await read("suggestion.txt") : null;
+      const current = !!note && note[0] === value("source_url") && note[2] !== "none";
+      if (suggestion && review === "rejected" && published && group.some((r) => r.photo_drive_file.startsWith(`${suggestion.id}:`))) {
+        if (isBlob(published)) await del(published.split("?")[0]);
+        setAll("photo_url", "");
+        setAll("photo_credit", "");
+        setAll("photo_drive_file", "");
+        setAll("photo_status", "you rejected the project page photo: paste a photo link in photo_pick");
+        report[id] = "suggestion rejected, unpublished";
+        continue;
+      }
+      if (suggestion && note && current && review === "approved") {
+        const manualCredit = value("photo_pick_credit");
+        if (note[2] === "cleared" || manualCredit) {
+          pick = suggestion;
+          credit = manualCredit || note[3] || "";
+        } else if (!published) {
+          setAll("photo_status", "approved, but the photo belongs to a news or other site: add a credit in photo_pick_credit once you have permission");
+          report[id] = "suggestion waiting for your credit";
+        }
+      }
     }
     if (!pick) continue; // no photo ready yet (or your pick is held): leave any live photo as it is
 

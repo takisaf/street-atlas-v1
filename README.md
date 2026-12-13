@@ -7,13 +7,14 @@ The data lives in a Google Sheet, photos in Google Drive, and published photos i
 
 1. **Street Scout (daily, Claude)** adds candidate rows to the Sheet with `review = pending`.
 2. **You review in the Sheet.** Set `review` to `approved` or `rejected`. Only approved streets get a photo.
-3. **You pick the photo.** Paste the link of the photo you want in `photo_pick`: a Wikimedia Commons file page, a Flickr photo page, a Mapillary link, a Google Drive file, or any image or web page. For Commons, Flickr (when `FLICKR_API_KEY` is set) and Mapillary, the author and licence are read from the source, and a licence that doesn't allow reuse here (non-commercial, no-derivatives) is refused. For any other link, type who took the photo and its licence in `photo_pick_credit`, or the photo is held; a credit there always replaces the one read from the source. Your pick counts as your approval of the photo.
-4. **Photo run (09:00 UTC, Vercel cron, or the "Fetch photos now" button)** downloads each new or changed pick and frames it on street level: anything taller than 16:9 is cut to a 16:9 frame that sits low in the picture, so the street shows rather than the sky, and its credit then says `cropped`, as the licences ask. It saves `pick.jpg` and `pick.txt` (link and credit) in the street's Drive folder (replaced, never copied) and writes `ready` or `held` with the reason in `photo_status`. Nothing is searched for. To use a photo file of your own instead, leave `photo_pick` empty and drop an image named `cover.jpg` (or `cover.png`) into the folder, with its credit in `cover-credit.txt`.
-5. **Publish (18:00 UTC, Vercel cron, or the "Publish now" button)** copies the picked photo (or cover) of every approved street to Vercel Blob at web size, writes `photo_url` and `photo_credit` back to the Sheet and refreshes the site. A photo made from an older link is never published, and a held pick leaves the live photo as it is. Clearing `photo_pick` also leaves the live photo as it is.
+3. **A suggestion from the project page (09:00 UTC).** For an approved street with no pick and no live photo, the photo run takes the main photo of the project's own page (`source_url`), frames it on street level and links it in `photo_candidate`. Type `approved` or `rejected` in `photo_review`. A city or agency page's photo goes live once approved; it is usually still the city's copyright, so your approval of each one is the check. A news or other site owns its photo, so it also needs your credit in `photo_pick_credit`, once you have permission. PDFs, logos, maps and report covers are skipped, and `photo_status` says why. Each page is tried once; a new `source_url` gets a new suggestion.
+4. **Or you pick the photo.** Paste the link of the photo you want in `photo_pick`: a Wikimedia Commons file page, a Flickr photo page, a Mapillary link, a Google Drive file, or any image or web page. For Commons, Flickr (when `FLICKR_API_KEY` is set) and Mapillary, the author and licence are read from the source, and a licence that doesn't allow reuse here (non-commercial, no-derivatives) is refused. For any other link, type who took the photo and its licence in `photo_pick_credit`, or the photo is held; a credit there always replaces the one read from the source. Your pick counts as your approval of the photo.
+5. **Photo run (09:00 UTC, Vercel cron, or the "Fetch photos now" button)** downloads each new or changed pick and frames it on street level: anything taller than 16:9 is cut to a 16:9 frame that sits low in the picture, so the street shows rather than the sky, and its credit then says `cropped`, as the licences ask. It saves `pick.jpg` and `pick.txt` (link and credit) in the street's Drive folder (replaced, never copied) and writes `ready` or `held` with the reason in `photo_status`. Nothing is searched for. To use a photo file of your own instead, leave `photo_pick` empty and drop an image named `cover.jpg` (or `cover.png`) into the folder, with its credit in `cover-credit.txt`.
+6. **Publish (18:00 UTC, Vercel cron, or the "Publish now" button)** copies the picked photo (or cover) of every approved street to Vercel Blob at web size, writes `photo_url` and `photo_credit` back to the Sheet and refreshes the site. A photo made from an older link is never published, and a held pick leaves the live photo as it is. Clearing `photo_pick` also leaves the live photo as it is.
 
 **Photo rule:** on the live site a project appears only when it is approved **and** has a published photo. Locally and on preview deployments everything shows, with a "photo pending" placeholder.
 
-The `photo_pick` and `photo_pick_credit` columns are added to the Register tab by the first photo run, if they are missing. The older `photo_candidate` and `photo_review` columns are no longer used and can be deleted.
+The `photo_pick`, `photo_pick_credit`, `photo_candidate` and `photo_review` columns are added to the Register tab by the first photo run, if they are missing. A pick always wins over a suggestion.
 
 The Sheet has one row per record. Rows with the same `id` are one street, so a street page builds a timeline over time.
 
@@ -134,9 +135,10 @@ Licence: records CC BY 4.0, except OpenStreetMap fields (ODbL) and photos, which
 | evidence | Street Scout | measured · survey · outputs · none |
 | type, serves, result, source_url, date_found | Street Scout | One record |
 | review | **You** | pending · approved · rejected |
-| photo_status, drive_folder_id, photo_url, photo_credit, photo_drive_file | Automation | Don't edit by hand |
+| photo_status, drive_folder_id, photo_url, photo_credit, photo_drive_file, photo_candidate | Automation | Don't edit by hand |
+| photo_review | **You** | approved · rejected, after looking at the project page photo in `photo_candidate` |
 | photo_pick | **You** | Link of the photo you chose for an approved street |
-| photo_pick_credit | **You** | Who took it and its licence. Needed for links other than Commons, Flickr and Mapillary |
+| photo_pick_credit | **You** | Who took it and its licence. Needed for links other than Commons, Flickr and Mapillary, and for suggested photos from news or other sites |
 | notes | You | Free text |
 
 ## Limits to know

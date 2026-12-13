@@ -22,7 +22,7 @@ export const COLUMNS = [
   "id", "street", "city", "country", "lat", "lon", "scope", "layer", "status", "status_checked", "evidence",
   "type", "serves", "result", "source_url", "date_found", "review", "photo_status",
   "drive_folder_id", "photo_url", "photo_credit", "photo_drive_file", "notes", "hook",
-  "photo_pick", "photo_pick_credit",
+  "photo_pick", "photo_pick_credit", "photo_candidate", "photo_review",
 ] as const;
 export type Column = (typeof COLUMNS)[number];
 export type Row = Record<Column, string> & { _row: number };
@@ -101,7 +101,7 @@ export async function writeCells(updates: CellUpdate[]) {
 
 /* ---------------- Drive ---------------- */
 
-const drive = () => google.drive({ version: "v3", auth: auth() });
+export const drive = () => google.drive({ version: "v3", auth: auth() });
 
 export async function ensureFolder(name: string): Promise<string> {
   const d = drive();
@@ -116,20 +116,22 @@ export async function ensureFolder(name: string): Promise<string> {
   return made.data.id!;
 }
 
-export async function uploadFile(folderId: string, name: string, mimeType: string, body: Buffer) {
-  await drive().files.create({
+export async function uploadFile(folderId: string, name: string, mimeType: string, body: Buffer): Promise<string> {
+  const made = await drive().files.create({
     requestBody: { name, parents: [folderId] },
     media: { mimeType, body: Readable.from(body) },
     fields: "id",
   });
+  return made.data.id!;
 }
 
-/** Writes a file by name into the folder, replacing the one already there instead of adding a copy. */
-export async function upsertFile(folderId: string, name: string, mimeType: string, body: Buffer, existing?: DriveFile[]) {
+/** Writes a file by name into the folder, replacing the one already there instead of adding a copy. Returns its id. */
+export async function upsertFile(folderId: string, name: string, mimeType: string, body: Buffer, existing?: DriveFile[]): Promise<string> {
   const files = existing ?? (await listFolder(folderId));
   const same = files.find((f) => f.name === name); // the newest of that name (listFolder sorts newest first)
   if (!same) return uploadFile(folderId, name, mimeType, body);
   await drive().files.update({ fileId: same.id, media: { mimeType, body: Readable.from(body) }, fields: "id" });
+  return same.id;
 }
 
 export type DriveFile = { id: string; name: string; mimeType: string; modifiedTime: string };
