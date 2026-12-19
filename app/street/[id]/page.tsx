@@ -6,6 +6,7 @@ import { policyFor } from "@/lib/policy-server";
 import { keyDef, cityName, type Lens, type Lenses } from "@/lib/taxonomy";
 import type { Grade, Place } from "@/lib/types";
 import { citySlug } from "@/lib/lists";
+import Proportions from "@/components/Proportions";
 import { fieldLabel, GRADE_HELP, resultLine, sortFacts, span, streetUrl, toJsonLd, verifiedDate, LICENSE } from "@/lib/record";
 
 export const revalidate = 3600;
@@ -115,6 +116,8 @@ export default async function StreetPage({ params }: Props) {
       <section className="body">
         <div>
           {p.hook && <p className="lede">{p.hook}</p>}
+
+          <Proportions p={p} />
 
           {(p.results?.length ?? 0) > 0 && (
             <section className="results" aria-labelledby="results-h">

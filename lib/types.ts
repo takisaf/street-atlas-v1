@@ -39,6 +39,29 @@ export type Fact = {
   notes: string;
 };
 
+/**
+ * One row of the Sheet tab "Section": a band of the street (before or after) or one key figure.
+ * Bands draw the cross-section; key figures sit beside it. Rows not yet checked never reach the live site.
+ */
+export type SectionRow = {
+  /** before, after or key */
+  stage: string;
+  order: number;
+  /** a band type (sidewalk, traffic, ...) or, for stage "key", a figure (length, area, green_share, ...) */
+  band: string;
+  label: string;
+  /** Key figures only: the value before the project */
+  before: string;
+  value: string;
+  unit: string;
+  grade: Grade;
+  source: string;
+  verified: string;
+  notes: string;
+  /** Asaf has checked this figure (Sheet column "checked" = yes) */
+  checked: boolean;
+};
+
 export type Place = {
   id: string;
   place: string;
@@ -61,4 +84,6 @@ export type Place = {
   results?: Result[];
   /** Street facts, from the Spec tab */
   facts?: Fact[];
+  /** Cross-section bands and key proportion figures, from the Section tab */
+  section?: SectionRow[];
 };

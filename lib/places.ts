@@ -3,7 +3,7 @@ import { cache } from "react";
 import seed from "@/data/seed.json";
 import { readRows, readCategories, readTab, sheetConfigured, type Row } from "./google";
 import { LENSES, normalizeStatus, SITE_STATUSES, type Lens, type Lenses } from "./taxonomy";
-import type { Fact, Grade, Place, Result } from "./types";
+import type { Fact, Grade, Place, Result, SectionRow } from "./types";
 
 /**
  * The photo rule: on the live site a place appears only when it is approved AND has a photo.
@@ -44,7 +44,7 @@ function fromRows(rows: Row[]): Place[] {
 const GRADES: Grade[] = ["Measured", "City data", "Observed", "Estimated", "Not found"];
 const grade = (s: string): Grade => GRADES.find((g) => g.toLowerCase() === s.trim().toLowerCase()) ?? "Not found";
 
-function attach(places: Place[], evidence: Record<string, string>[], spec: Record<string, string>[]) {
+function attach(places: Place[], evidence: Record<string, string>[], spec: Record<string, string>[], section: Record<string, string>[]) {
   const results = new Map<string, Result[]>();
   for (const r of evidence) {
     if (!r.metric) continue;
@@ -60,9 +60,22 @@ function attach(places: Place[], evidence: Record<string, string>[], spec: Recor
       field: r.field, before: r.before, after: r.after, unit: r.unit, grade: grade(r.grade), source: r.source_url, verified: r.verified_date, notes: r.notes,
     }]);
   }
+  // Section rows: the live site shows only figures marked checked; previews show all, marked as not yet checked.
+  const sections = new Map<string, SectionRow[]>();
+  for (const r of section) {
+    const stage = (r.stage ?? "").toLowerCase();
+    if (!r.band || !["before", "after", "key"].includes(stage)) continue;
+    const checked = ["yes", "y", "true", "checked", "✓"].includes((r.checked ?? "").toLowerCase());
+    if (isLive() && !checked) continue;
+    sections.set(r.id, [...(sections.get(r.id) ?? []), {
+      stage, order: Number(r.order) || 0, band: r.band.toLowerCase(), label: r.label ?? "", before: r.before ?? "", value: r.value ?? "",
+      unit: r.unit ?? "", grade: grade(r.grade ?? ""), source: r.source_url ?? "", verified: r.verified_date ?? "", notes: r.notes ?? "", checked,
+    }]);
+  }
   for (const p of places) {
     p.results = results.get(p.id) ?? [];
     p.facts = facts.get(p.id) ?? [];
+    p.section = sections.get(p.id) ?? [];
   }
 }
 
@@ -70,6 +83,7 @@ type Snapshot = {
   rows: Row[];
   evidence: Record<string, string>[];
   spec: Record<string, string>[];
+  section: Record<string, string>[];
   categories: Awaited<ReturnType<typeof readCategories>> | null;
 };
 
@@ -89,8 +103,9 @@ function readSheet(): Promise<Snapshot> {
     readRows(),
     readTab("Evidence"),
     readTab("Spec"),
+    readTab("Section").catch(() => []), // street proportions; the page simply leaves the block out without it
     readCategories().catch(() => null), // keep the default names and colours if the tab is missing
-  ]).then(([rows, evidence, spec, categories]) => ({ rows, evidence, spec, categories }));
+  ]).then(([rows, evidence, spec, section, categories]) => ({ rows, evidence, spec, section, categories }));
   const entry = { at: Date.now(), data };
   snapshot = entry;
   data.catch(() => {
@@ -108,9 +123,9 @@ export function clearSheetCache() {
 export const getPlaces = cache(async (): Promise<Place[]> => {
   let places: (Place & { review?: string })[];
   if (sheetConfigured()) {
-    const { rows, evidence, spec } = await readSheet();
+    const { rows, evidence, spec, section } = await readSheet();
     places = fromRows(rows);
-    attach(places, evidence, spec);
+    attach(places, evidence, spec, section);
   } else {
     places = (seed as Place[]).map((p) => ({ ...p, status: normalizeStatus(p.status) }));
   }

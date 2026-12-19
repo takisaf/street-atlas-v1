@@ -4,6 +4,7 @@
  */
 import { cityName, keyDef, LENSES, type Lenses } from "./taxonomy";
 import type { Fact, Grade, Place, Result } from "./types";
+import { proportionLines } from "./section";
 
 /** The site's public address. Set SITE_URL in Vercel when the custom domain is connected. */
 export const SITE_URL = (
@@ -138,6 +139,8 @@ export function toMarkdown(p: Place, lenses: Lenses = LENSES): string {
     verifiedDate(p) ? `- Last verified: ${verifiedDate(p)}` : "",
     "",
   );
+  const proportions = proportionLines(p);
+  if (proportions.length) lines.push("## Street proportions", "", ...proportions.map((l) => `- ${l}`), "");
   const results = p.results ?? [];
   lines.push("## Results", "");
   if (results.length) {
@@ -207,6 +210,10 @@ export function toJsonLd(p: Place, lenses: Lenses = LENSES) {
       prop("Layer", layer),
       prop("Status", keyDef("status", p.status, lenses).label, p.statusAsOf ? { description: `as of ${p.statusAsOf}` } : {}),
       prop("Evidence", keyDef("evidence", p.evidence, lenses).label),
+      ...proportionLines(p).map((l) => {
+        const i = l.indexOf(": ");
+        return prop(`Street proportions, ${l.slice(0, i)}`, l.slice(i + 2));
+      }),
       ...results,
       ...facts,
     ],
