@@ -165,6 +165,92 @@
     "result": "Sant Antoni shopping area visitors up 16% in the opening year; maintenance on Consell de Cent up to ten times an ordinary street per block",
     "link": "https://barcelona.cat/pla-superilla-barcelona/en/superblocks-green-hubs-ans-squares"
    }
+  ],
+  "section": [
+   {
+    "stage": "before",
+    "order": 1,
+    "band": "sidewalk",
+    "label": "Sidewalk",
+    "before": "",
+    "value": "5",
+    "unit": "m",
+    "grade": "Estimated",
+    "source": "https://en.wikipedia.org/wiki/The_Cerd%C3%A1_Plan",
+    "verified": "2026-12-19",
+    "notes": "Standard Eixample street: 20 m, with a 10 m roadway and 5 m sidewalks. Not measured on Consell de Cent itself.",
+    "checked": false
+   },
+   {
+    "stage": "before",
+    "order": 2,
+    "band": "roadway",
+    "label": "Roadway: traffic, parking and a bike lane",
+    "before": "",
+    "value": "10",
+    "unit": "m",
+    "grade": "Estimated",
+    "source": "https://en.wikipedia.org/wiki/The_Cerd%C3%A1_Plan",
+    "verified": "2026-12-19",
+    "notes": "",
+    "checked": false
+   },
+   {
+    "stage": "before",
+    "order": 3,
+    "band": "sidewalk",
+    "label": "Sidewalk",
+    "before": "",
+    "value": "5",
+    "unit": "m",
+    "grade": "Estimated",
+    "source": "https://en.wikipedia.org/wiki/The_Cerd%C3%A1_Plan",
+    "verified": "2026-12-19",
+    "notes": "",
+    "checked": false
+   },
+   {
+    "stage": "after",
+    "order": 1,
+    "band": "shared",
+    "label": "Single paved platform, building to building; vehicles as guests at 10 km/h",
+    "before": "",
+    "value": "20",
+    "unit": "m",
+    "grade": "City data",
+    "source": "https://bcnroc.ajuntament.barcelona.cat/jspui/bitstream/11703/125183/3/SuperillaBarcelona_Presentacio_CarrerSegleXXI.pdf.txt",
+    "verified": "2026-12-19",
+    "notes": "No kerb between sidewalk and roadway",
+    "checked": false
+   },
+   {
+    "stage": "key",
+    "order": 1,
+    "band": "length",
+    "label": "Length of the Consell de Cent green axis",
+    "before": "",
+    "value": "2.8",
+    "unit": "km",
+    "grade": "City data",
+    "source": "https://ajuntament.barcelona.cat/premsa/wp-content/uploads/2020/11/201111-DOSSIER-Superilla-Barcelona-ES.pdf",
+    "verified": "2026-12-19",
+    "notes": "",
+    "checked": false
+   },
+   {
+    "stage": "key",
+    "order": 2,
+    "band": "green_share",
+    "label": "Planted share of the street",
+    "before": "1",
+    "value": "12",
+    "unit": "%",
+    "grade": "City data",
+    "source": "https://bcnroc.ajuntament.barcelona.cat/jspui/bitstream/11703/125182/3/20220210_presentacio_projectesexecutius.pdf.txt",
+    "verified": "2026-12-19",
+    "notes": "",
+    "checked": false
+   }
   ]
  },
  {
@@ -431,6 +517,64 @@
     "result": "Built in three months; car space 7,307 to 2,646 m²; pedestrian space 4,623 to 8,593 m²; NO₂ at the central crossing 28.9 to 22.2 µg/m³; but residents calling the area healthy fell from 48% to 27% (before-and-after, no control)",
     "link": "https://www.valencia.es/cas/urbanismo/proyectos-urbanos/-/content/superilla-la-petxina"
    }
+  ],
+  "section": [
+   {
+    "stage": "before",
+    "order": 1,
+    "band": "car",
+    "label": "Car space: parking and traffic lanes",
+    "before": "",
+    "value": "7307",
+    "unit": "m²",
+    "grade": "Measured",
+    "source": "https://www.valencia.es/documents/20142/9619718/Evaluacion_supermanzana_Petxina_-_informe_final_07_0.pdf",
+    "verified": "2026-12-19",
+    "notes": "",
+    "checked": false
+   },
+   {
+    "stage": "before",
+    "order": 2,
+    "band": "plaza",
+    "label": "Pedestrian space",
+    "before": "",
+    "value": "4623",
+    "unit": "m²",
+    "grade": "Measured",
+    "source": "https://www.valencia.es/documents/20142/9619718/Evaluacion_supermanzana_Petxina_-_informe_final_07_0.pdf",
+    "verified": "2026-12-19",
+    "notes": "",
+    "checked": false
+   },
+   {
+    "stage": "after",
+    "order": 1,
+    "band": "car",
+    "label": "Car space: parking and traffic lanes",
+    "before": "",
+    "value": "2646",
+    "unit": "m²",
+    "grade": "Measured",
+    "source": "https://www.valencia.es/documents/20142/9619718/Evaluacion_supermanzana_Petxina_-_informe_final_07_0.pdf",
+    "verified": "2026-12-19",
+    "notes": "",
+    "checked": false
+   },
+   {
+    "stage": "after",
+    "order": 2,
+    "band": "plaza",
+    "label": "Pedestrian space",
+    "before": "",
+    "value": "8593",
+    "unit": "m²",
+    "grade": "Measured",
+    "source": "https://www.valencia.es/documents/20142/9619718/Evaluacion_supermanzana_Petxina_-_informe_final_07_0.pdf",
+    "verified": "2026-12-19",
+    "notes": "",
+    "checked": false
+   }
   ]
  },
  {
@@ -472,6 +616,22 @@
     "serves": "Child, caregiver",
     "result": "Waiting areas of 37 and 121 m² plus a school-hours Kiss & Go bay; result not stated",
     "link": "https://www.valencia.es/es/-/recuperaci%C3%B3n-del-espacio-peatonal-en-centros-educativos-de-sant-antoni-y-jaume-roig"
+   }
+  ],
+  "section": [
+   {
+    "stage": "key",
+    "order": 1,
+    "band": "people_area",
+    "label": "Waiting areas given to children",
+    "before": "",
+    "value": "158",
+    "unit": "m²",
+    "grade": "City data",
+    "source": "https://www.valencia.es/es/-/recuperaci%C3%B3n-del-espacio-peatonal-en-centros-educativos-de-sant-antoni-y-jaume-roig",
+    "verified": "2026-12-19",
+    "notes": "37 m² and 121 m²",
+    "checked": false
    }
   ]
  },

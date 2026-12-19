@@ -112,7 +112,18 @@ Two more Sheet tabs feed each street page, one row per figure:
 - **Evidence**: `id, metric, unit, before, after, change, period, method, measured_by, grade, source_url, verified_date, notes`
 - **Spec**: `id, field, before, after, unit, grade, source_url, verified_date, notes` (fields such as `lane_width`, `parking_spaces_removed`, `cost`, `legal_instrument`; labels in `lib/record.ts`)
 
+- **Section**: `id, stage, order, band, label, before, value, unit, grade, source_url, verified_date, notes, checked` draws the **Street proportions** block (see below)
+
 `grade` is one of **Measured**, **City data**, **Observed**, **Estimated**, **Not found**. A missing figure is a row graded Not found, never a guess.
+
+### Street proportions (Section tab)
+
+Each street page can show a before-and-after cross-section, drawn to scale, with a few headline numbers above it.
+
+- `stage` **before** or **after**: one row per band, left to right by `order`. `value` in `m` draws widths across the street; `value` in `m²` draws shares of the street's area instead (use one unit per street).
+- `band`: `sidewalk`, `plaza`, `waiting`, `seating`, `shared`, `green`, `bike`, `transit`, `traffic`, `roadway`, `parking`, `loading`, `car`, `median`. The band sets the colour and whether it counts as space where people come first (walking, staying, shared, planting, cycling). `label` is the name shown.
+- `stage` **key**: a headline number (`band` such as `length`, `area`, `people_area`, `green_share`), with an optional `before`.
+- `checked`: write **yes** once you've checked a row. The live site shows only checked rows. Preview deployments don't read the Sheet (its keys are set for Production only), so they show the starter copy in `data/seed.json`, which can carry a `section` list for the same purpose; unchecked figures there are hatched and marked.
 
 Every street record is published three ways from `lib/record.ts`: the page, JSON-LD in the page head, and Markdown at `/street/<id>.md`. Also served: `/llms.txt`, `/sitemap.xml`, `/robots.txt` (AI crawlers allowed), and list pages `/layers/<layer>` and `/cities/<city>`. Set `SITE_URL` in Vercel when the custom domain is connected.
 
